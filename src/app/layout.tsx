@@ -2,19 +2,24 @@ import type { Metadata } from "next"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Sanal Arsa ve İnşaat Proje Tanıtım Video Hizmeti | Müstakit",
-  description: "Arsanız veya inşaat projeniz için profesyonel tanıtım videosu. Emlakçılar ve müteahhitler için 1-2 iş günü teslim. Müstakil ev yaptırmanın en şeffaf yolu.",
-  keywords: "arsa tanıtım videosu, inşaat proje videosu, emlak videosu, müteahhit videosu, sanal tur, müstakil ev, ev yaptırma",
+  title: "Mustakit | Web Sitesi, Video Prodüksiyon ve AI Chatbot Çözümleri",
+  description:
+    "İşletmenizi dijitalde büyüten yüksek dönüşümlü web siteleri, profesyonel tanıtım videoları ve 7/24 satış yapan yapay zeka (AI) chatbot çözümleri.",
+  keywords:
+    "web sitesi tasarımı, yapay zeka chatbot, whatsapp chatbot, tanıtım videosu, arsa proje videosu, dijital ajans, mustakit",
   openGraph: {
-    title: "Sanal Arsa ve İnşaat Proje Tanıtım Video Hizmeti | Müstakit",
-    description: "Arsanız veya inşaat projeniz için profesyonel tanıtım videosu.",
+    title: "Mustakit | Web Sitesi, Video Prodüksiyon ve AI Chatbot Çözümleri",
+    description:
+      "Modern web siteleri, sinematik tanıtım videoları ve 7/24 randevu alan AI satış asistanları tek çatı altında.",
+    url: "https://www.mustakit.com",
+    siteName: "Mustakit",
     type: "website",
   },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr">
+    <html lang="tr" className="scroll-smooth">
       <body>{children}</body>
     </html>
   )

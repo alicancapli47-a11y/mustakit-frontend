@@ -1,465 +1,1220 @@
 'use client'
-import { useState } from 'react'
 
-const packages = {
-  minimal: { name: 'Minimalist Paket', price: 1500, label: '1.500 TL' },
-  standart: { name: 'Standart Paket', price: 2500, label: '2.500 TL' },
-}
+import React, { useState } from 'react'
+import Link from 'next/link'
+import {
+  ArrowRight,
+  Bot,
+  CalendarCheck,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  Code2,
+  Film,
+  Flame,
+  Globe,
+  Instagram,
+  Layers,
+  Mail,
+  Menu,
+  MessageCircle,
+  Play,
+  Rocket,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  Video,
+  X,
+  Zap,
+} from 'lucide-react'
 
-export default function HomePage() {
-  const [selectedPackage, setSelectedPackage] = useState<'minimal' | 'standart'>('minimal')
-  const [paymentMethod, setPaymentMethod] = useState<'lemonsqueezy' | 'shopier'>('lemonsqueezy')
-  const [contractAccepted, setContractAccepted] = useState(false)
-  const [contractModalOpen, setContractModalOpen] = useState(false)
-  const [paymentModalOpen, setPaymentModalOpen] = useState(false)
-  const [paymentUrl, setPaymentUrl] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
-  const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
-  const [krokiFiles, setKrokiFiles] = useState<File[]>([])
+const FAQS = [
+  {
+    q: 'AI Sanal Chatbot işletmemde nasıl çalışır?',
+    a: 'Web sitenize, WhatsApp Business hesabınıza veya Instagram DM kanalınıza entegre edilir. Müşterilerinizi 7/24 karşılar, ürün veya portföyünüzü tanıyarak öneri sunar, bütçe ve iletişim bilgilerini toplar, sıcak müşterileri puanlayıp takviminize otomatik randevu işler.',
+  },
+  {
+    q: 'Chatbot yazılımını satın almadan önce deneyebilir miyim?',
+    a: 'Evet! Üst menüdeki "Canlı AI Demo" butonuna tıklayarak gayrimenkul ofisleri için hazırladığımız uçtan uca AI Chatbot + CRM demosunu anında test edebilir, kendi sektörünüze nasıl uyarlanacağını görebilirsiniz.',
+  },
+  {
+    q: 'Web sitesi projeleri ne kadar sürede teslim edilir?',
+    a: 'Kurumsal tanıtım siteleri ortalama 5–10 iş günü içinde, özel yazılımlı ve yönetim panelli projeler ise kapsamına göre 2–4 hafta içinde yayına hazır şekilde teslim edilir.',
+  },
+  {
+    q: 'Tanıtım ve proje videolarında hangi hizmetler yer alıyor?',
+    a: 'Arsa ve inşaat projeleri başta olmak üzere, drone destekli görselleştirme, gerçekçi animasyonlar, profesyonel seslendirme ve sosyal medyaya uygun (Reels / Shorts / YouTube) kurgu paketlerimiz 1–2 iş günü içinde teslim edilir.',
+  },
+  {
+    q: 'Tüm hizmetleri tek paket halinde alabilir miyiz?',
+    a: 'Kesinlikle. Web siteniz, reklam/tanıtım videolarınız ve 7/24 müşteri yakalayan AI chatbotunuzu birbiriyle tam entegre çalışan tek bir dijital satış sistemi olarak kuruyoruz.',
+  },
+]
 
-  const [form, setForm] = useState({
-    name: '', company: '', email: '', phone: '', city: '', district: '',
-    projectName: '', area: '', maps_link: '', description: '', highlights: '',
-    drone_link: '', notes: '',
+export default function MustakitHomePage() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const [formSent, setFormSent] = useState(false)
+  const [contactForm, setContactForm] = useState({
+    name: '',
+    company: '',
+    phone: '',
+    service: 'AI Sanal Chatbot & CRM',
+    message: '',
   })
 
-  const cities = ['Adana','Ankara','Antalya','Aydın','Balıkesir','Bursa','Denizli','Diyarbakır','Eskişehir','İstanbul','İzmir','Kocaeli','Konya','Malatya','Mersin','Muğla','Samsun','Trabzon','Van','Diğer']
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!contractAccepted) {
-      alert("Lütfen Hizmet Sözleşmesi ve KVKK Aydınlatma Metni'ni onaylayın.")
-      return
-    }
-    setLoading(true)
-    const pkg = packages[selectedPackage]
-    const data = {
-      ...form,
-      files: uploadedFiles.map(f => f.name).join(', '),
-      krokiFiles: krokiFiles.map(f => f.name).join(', '),
-      packageName: pkg.name,
-      packagePrice: pkg.label,
-      packageType: selectedPackage,
-      paymentMethod,
-      serviceType: 'tr_studio_' + selectedPackage,
-      source: 'mustakit.com',
-    }
-
-    try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/studio/order-tr`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      })
-      const result = await response.json()
-      setLoading(false)
-
-      if (paymentMethod === 'shopier') {
-        const shopierUrl = 'https://www.shopier.com/Mustakit/48669863'
-        setPaymentUrl(shopierUrl)
-        setPaymentModalOpen(true)
-      } else if (result.checkoutUrl) {
-        setPaymentUrl(result.checkoutUrl)
-        setPaymentModalOpen(true)
-      } else {
-        throw new Error(result.error || 'Hata oluştu')
-      }
-    } catch (err) {
-      console.error(err)
-      setLoading(false)
-      alert('Bir hata oluştu. Lütfen tekrar deneyin veya tvarzmedya@gmail.com adresine yazın.')
-    }
-  }
-
-  const handlePaymentClick = () => {
-    setTimeout(() => {
-      setPaymentModalOpen(false)
-      setSubmitted(true)
-    }, 1500)
-  }
-
-  if (submitted) {
-    return (
-      <main style={{ fontFamily: "Inter, sans-serif", background: "#F7F4F1", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-        <div style={{ background: "white", borderRadius: 24, padding: 48, maxWidth: 480, textAlign: "center" }}>
-          <div style={{ fontSize: 56, marginBottom: 16 }}>🎬</div>
-          <h2 style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 24, fontWeight: 800, marginBottom: 10 }}>Siparişiniz alındı!</h2>
-          <p style={{ fontSize: 14, color: "#777", lineHeight: 1.7, marginBottom: 20 }}>
-            Form bilgileriniz ekibimize iletildi. Ödemeniz tamamlandıktan sonra 1-2 iş günü içinde videonuz e-posta adresinize gönderilecektir.
-          </p>
-          <a href="/" style={{ display: "inline-block", background: "#F26419", color: "white", padding: "12px 24px", borderRadius: 10, textDecoration: "none", fontWeight: 700, fontSize: 13 }}>
-            Ana Sayfaya Dön
-          </a>
-        </div>
-      </main>
-    )
+    setFormSent(true)
   }
 
   return (
-    <main style={{ fontFamily: "Inter, sans-serif", background: "#fff", minHeight: "100vh" }}>
-      <nav style={{ borderBottom: "1px solid #E0D9D0" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto", padding: "0 24px", height: 64, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontWeight: 800, fontSize: 20, color: "#F26419" }}>
-            Müstakit <span style={{ color: "#1a1a1a", fontWeight: 400, fontSize: 14 }}>Studio</span>
-          </span>
-          <span style={{ background: "#F26419", color: "white", fontSize: 11, fontWeight: 700, padding: "4px 12px", borderRadius: 20 }}>
-            Profesyonel Video
-          </span>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-white text-[#181412] selection:bg-primary/20 selection:text-primary-dark">
+      {/* STICKY NAVBAR */}
+      <header className="sticky top-0 z-50 border-b border-[#EFE7DF] bg-white/85 backdrop-blur-md">
+        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#F26419] to-[#FF8A3D] text-white shadow-md shadow-orange-500/25 transition-transform group-hover:scale-105">
+              <Zap className="h-5 w-5 fill-white" />
+            </span>
+            <div className="leading-none">
+              <span className="font-head text-xl font-extrabold tracking-tight text-[#181412]">
+                Musta<span className="text-[#F26419]">kit</span>
+              </span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8C7B70] mt-0.5">
+                Dijital &amp; AI Stüdyo
+              </span>
+            </div>
+          </Link>
 
-      {/* HERO with video */}
-      <div style={{ position: "relative", color: "white", padding: "70px 24px", textAlign: "center", overflow: "hidden" }}>
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, #1a1a1a 0%, #2d1f0e 100%)", zIndex: 0 }} />
-        <video autoPlay muted loop playsInline style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.5, zIndex: 1 }}>
-          <source src="/videos/hero-bg.mp4" type="video/mp4" />
-        </video>
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, rgba(26,26,26,0.7) 0%, rgba(45,31,14,0.7) 100%)", zIndex: 2 }} />
-        <div style={{ position: "relative", zIndex: 3 }}>
-          <div style={{ display: "inline-block", background: "rgba(242,100,25,0.2)", border: "1px solid rgba(242,100,25,0.5)", color: "#F26419", fontSize: 12, fontWeight: 600, padding: "6px 16px", borderRadius: 20, marginBottom: 24 }}>
-            🏞️ Arsa &amp; Yapı Projesi Videosu
+          <nav className="hidden items-center gap-7 text-sm font-medium text-[#544A44] lg:flex">
+            <a href="#hizmetler" className="transition hover:text-[#F26419]">
+              Hizmetlerimiz
+            </a>
+            <a href="#ai-chatbot" className="transition hover:text-[#F26419]">
+              AI Chatbot
+            </a>
+            <a href="#video-produksiyon" className="transition hover:text-[#F26419]">
+              Video Prodüksiyon
+            </a>
+            <a href="#paketler" className="transition hover:text-[#F26419]">
+              Paketler
+            </a>
+            <a href="#sss" className="transition hover:text-[#F26419]">
+              SSS
+            </a>
+          </nav>
+
+          <div className="hidden items-center gap-3 lg:flex">
+            <Link
+              href="/chatbot-demo"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#F26419]/30 bg-[#FFF3ED] px-4 py-2.5 text-xs font-bold text-[#D4510A] transition hover:border-[#F26419] hover:bg-[#FFE6D8]"
+            >
+              <Bot className="h-4 w-4" />
+              Canlı AI Demo
+            </Link>
+            <a
+              href="#iletisim"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F26419] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/25 transition hover:bg-[#D4510A]"
+            >
+              Teklif Al
+              <ArrowRight className="h-3.5 w-3.5" />
+            </a>
           </div>
-          <h1 style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "clamp(26px, 4.5vw, 42px)", fontWeight: 800, lineHeight: 1.15, letterSpacing: -1, marginBottom: 16 }}>
-            Arsanız veya projeniz için <span style={{ color: "#F26419" }}>profesyonel</span><br />tanıtım videosu
-          </h1>
-          <p style={{ fontSize: 16, color: "rgba(255,255,255,0.75)", maxWidth: 560, margin: "0 auto", lineHeight: 1.7 }}>
-            Bilgilerinizi doldurun, paketinizi seçin, ödemenizi yapın. 1-2 iş günü içinde videonuz hazır.
-          </p>
+
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Menüyü Aç"
+            className="rounded-xl border border-[#EAE2DA] p-2 text-[#181412] lg:hidden"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
-      </div>
 
-      {/* PACKAGES */}
-      <section style={{ padding: "64px 24px" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto" }}>
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, color: "#F26419", marginBottom: 10, textAlign: "center" }}>Paketler</div>
-          <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "clamp(22px, 4vw, 32px)", fontWeight: 800, letterSpacing: -0.5, marginBottom: 36, textAlign: "center" }}>İhtiyacınıza Uygun Paket Seçin</div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, maxWidth: 760, margin: "0 auto" }}>
-            <div style={{ border: "2px solid #E0D9D0", borderRadius: 20, overflow: "hidden", background: "white", display: "flex", flexDirection: "column" }}>
-              <div style={{ padding: 24, borderBottom: "1px solid #E0D9D0" }}>
-                <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 4 }}>Minimalist Paket</div>
-                <div style={{ fontSize: 12, color: "#777", marginBottom: 16, lineHeight: 1.5 }}>30 saniyelik sade arsa &amp; yapı projesi videosu</div>
-                <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 30, fontWeight: 800, color: "#F26419" }}>1.500 TL</div>
+        {/* Mobile Nav */}
+        {mobileMenuOpen && (
+          <div className="border-t border-[#EFE7DF] bg-white px-5 py-4 lg:hidden">
+            <div className="flex flex-col gap-3 text-sm font-semibold text-[#3D3530]">
+              <a href="#hizmetler" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
+                Hizmetlerimiz
+              </a>
+              <a href="#ai-chatbot" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
+                AI Chatbot Çözümü
+              </a>
+              <a href="#video-produksiyon" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
+                Video Prodüksiyon
+              </a>
+              <a href="#paketler" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
+                Paketler
+              </a>
+              <a href="#sss" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
+                Sık Sorulan Sorular
+              </a>
+              <div className="mt-2 flex flex-col gap-2 border-t border-[#EFE7DF] pt-3">
+                <Link
+                  href="/chatbot-demo"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-xl border border-[#F26419]/30 bg-[#FFF3ED] py-2.5 text-xs font-bold text-[#D4510A]"
+                >
+                  <Bot className="h-4 w-4" /> Canlı AI Chatbot Demosunu Dene
+                </Link>
+                <a
+                  href="#iletisim"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-[#F26419] py-2.5 text-xs font-bold text-white"
+                >
+                  Ücretsiz Teklif Al
+                </a>
               </div>
-              <div style={{ padding: "20px 24px", flex: 1, display: "flex", flexDirection: "column" }}>
-                <ul style={{ listStyle: "none", padding: 0, display: "flex", flexDirection: "column", gap: 10, marginBottom: 20, flex: 1 }}>
-                  <li style={{ fontSize: 13, color: "#333" }}>✓ 30 saniyelik video</li>
-                  <li style={{ fontSize: 13, color: "#333" }}>✓ Müzikli kurgu</li>
-                  <li style={{ fontSize: 13, color: "#333" }}>✓ Yazı ve grafikle anlatım</li>
-                  <li style={{ fontSize: 13, color: "#333" }}>✓ Gerçekçi animasyon</li>
-                  <li style={{ fontSize: 13, color: "#c44" }}>✕ Seslendirme yok</li>
-                  <li style={{ fontSize: 13, color: "#c44" }}>✕ Drone &amp; yapı yerleştirme yok</li>
-                </ul>
-                <button type="button" onClick={() => setSelectedPackage('minimal')}
-                  style={{ width: "100%", background: selectedPackage === 'minimal' ? "#F26419" : "#F7F4F1", color: selectedPackage === 'minimal' ? "white" : "#1A1A1A", border: selectedPackage === 'minimal' ? "1px solid #F26419" : "1px solid #E0D9D0", fontWeight: 700, padding: 12, borderRadius: 10, cursor: "pointer", fontSize: 14 }}>
-                  Bu Paketi Seç
-                </button>
-              </div>
-            </div>
-
-            <div style={{ border: "2px solid #F26419", borderRadius: 20, overflow: "hidden", background: "white", display: "flex", flexDirection: "column", position: "relative" }}>
-              <div style={{ position: "absolute", top: -1, right: 16, background: "#F26419", color: "white", fontSize: 11, fontWeight: 700, padding: "4px 12px", borderRadius: "0 0 8px 8px" }}>En Popüler</div>
-              <div style={{ padding: 24, borderBottom: "1px solid #E0D9D0" }}>
-                <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 4 }}>Standart Paket</div>
-                <div style={{ fontSize: 12, color: "#777", marginBottom: 16, lineHeight: 1.5 }}>Seslendirmeli, gerçekçi animasyon ve drone görüntülü tam prodüksiyon</div>
-                <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                  <span style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 30, fontWeight: 800, color: "#F26419" }}>2.500 TL</span>
-                  <span style={{ fontSize: 15, color: "#777", textDecoration: "line-through" }}>3.000 TL</span>
-                </div>
-              </div>
-              <div style={{ padding: "20px 24px", flex: 1, display: "flex", flexDirection: "column" }}>
-                <ul style={{ listStyle: "none", padding: 0, display: "flex", flexDirection: "column", gap: 10, marginBottom: 20, flex: 1 }}>
-                  <li style={{ fontSize: 13, color: "#333" }}>✓ 30-60 saniye arası video</li>
-                  <li style={{ fontSize: 13, color: "#333" }}>✓ Gerçekçi seslendirme ile detaylı anlatım</li>
-                  <li style={{ fontSize: 13, color: "#333" }}>✓ Müzikli kurgu</li>
-                  <li style={{ fontSize: 13, color: "#333" }}>✓ Gerçekçi drone footage (arsa ve yapı)</li>
-                  <li style={{ fontSize: 13, color: "#333" }}>✓ Gerçekçi animasyonlar</li>
-                  <li style={{ fontSize: 13, color: "#333" }}>✓ Yazı ve grafikle anlatım</li>
-                </ul>
-                <button type="button" onClick={() => setSelectedPackage('standart')}
-                  style={{ width: "100%", background: selectedPackage === 'standart' ? "#F26419" : "#F7F4F1", color: selectedPackage === 'standart' ? "white" : "#1A1A1A", border: selectedPackage === 'standart' ? "1px solid #F26419" : "1px solid #E0D9D0", fontWeight: 700, padding: 12, borderRadius: 10, cursor: "pointer", fontSize: 14 }}>
-                  Bu Paketi Seç
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section style={{ background: "#F7F4F1", padding: "64px 24px" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto" }}>
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, color: "#F26419", marginBottom: 10, textAlign: "center" }}>Nasıl Çalışır</div>
-          <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "clamp(22px, 4vw, 32px)", fontWeight: 800, letterSpacing: -0.5, marginBottom: 36, textAlign: "center" }}>3 adımda videonuz hazır</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 20 }}>
-            <div style={{ background: "white", border: "1px solid #E0D9D0", borderRadius: 16, padding: 24 }}>
-              <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 34, fontWeight: 800, color: "#E0D9D0", lineHeight: 1, marginBottom: 12 }}>01</div>
-              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6 }}>Paket Seçin</div>
-              <div style={{ fontSize: 12, color: "#777", lineHeight: 1.5 }}>Minimalist veya Standart paketten size uygun olanı seçin.</div>
-            </div>
-            <div style={{ background: "white", border: "1px solid #E0D9D0", borderRadius: 16, padding: 24 }}>
-              <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 34, fontWeight: 800, color: "#E0D9D0", lineHeight: 1, marginBottom: 12 }}>02</div>
-              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6 }}>Formu Doldurup Ödeyin</div>
-              <div style={{ fontSize: 12, color: "#777", lineHeight: 1.5 }}>Bilgilerinizi girin, ödeme yönteminizi seçin ve tamamlayın.</div>
-            </div>
-            <div style={{ background: "white", border: "1px solid #E0D9D0", borderRadius: 16, padding: 24 }}>
-              <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 34, fontWeight: 800, color: "#E0D9D0", lineHeight: 1, marginBottom: 12 }}>03</div>
-              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6 }}>Videonuzu Alın</div>
-              <div style={{ fontSize: 12, color: "#777", lineHeight: 1.5 }}>1-2 iş günü içinde videonuz e-posta adresinize teslim edilir.</div>
             </div>
           </div>
-        </div>
-      </section>
+        )}
+      </header>
 
-      {/* FORM */}
-      <section style={{ background: "#F7F4F1", padding: "64px 24px" }} id="siparis-formu">
-        <div style={{ maxWidth: 900, margin: "0 auto" }}>
-          <div style={{ background: "white", border: "1px solid #E0D9D0", borderRadius: 24, padding: 40 }}>
-            <h2 style={{ fontSize: 24, fontWeight: 800, marginBottom: 6 }}>Sipariş Formu</h2>
-            <p style={{ fontSize: 13, color: "#777", marginBottom: 32 }}>Aşağıdaki formu doldurun. Ödeme tamamlandıktan sonra 1-2 iş günü içinde videonuz hazırlanır.</p>
+      {/* HERO SECTION */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF7F2] via-white to-white pt-14 pb-20 sm:pt-20 sm:pb-28">
+        {/* Soft Orange Ambient Glows */}
+        <div className="pointer-events-none absolute -top-24 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-gradient-to-r from-[#F26419]/15 via-[#FF9A52]/15 to-amber-300/10 blur-3xl" />
 
-            <div style={{ background: "#fff8f5", border: "1px solid rgba(242,100,25,0.3)", borderRadius: 12, padding: 16, marginBottom: 24, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ fontSize: 13 }}>Seçili paket: <b style={{ color: "#F26419" }}>{packages[selectedPackage].name}</b></div>
-              <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 22, fontWeight: 800, color: "#F26419" }}>{packages[selectedPackage].label}</div>
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            {/* Left Copy */}
+            <div className="lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#F26419]/25 bg-white px-4 py-1.5 text-xs font-bold text-[#D4510A] shadow-sm">
+                <Sparkles className="h-3.5 w-3.5 text-[#F26419]" />
+                Web Sitesi • Video Prodüksiyon • AI Sanal Chatbot
+              </div>
+
+              <h1 className="mt-6 font-head text-4xl font-extrabold leading-[1.08] tracking-tight text-[#181412] sm:text-5xl xl:text-[56px]">
+                Markanızı Büyüten{' '}
+                <span className="bg-gradient-to-r from-[#F26419] via-[#FF7B2E] to-[#D4510A] bg-clip-text text-transparent">
+                  Web, Video ve Yapay Zeka
+                </span>{' '}
+                Çözümleri
+              </h1>
+
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#5F544D] sm:text-lg">
+                Sadece şık görünen değil, doğrudan müşteri ve satış getiren dijital
+                sistemler kuruyoruz. Yüksek dönüşümlü web siteleri, sinematik tanıtım
+                videoları ve <strong>7/24 randevu alan AI chatbotlar</strong> tek çatı
+                altında.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <Link
+                  href="/chatbot-demo"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-[#F26419] px-6 py-4 text-sm font-bold text-white shadow-lg shadow-orange-500/30 transition hover:-translate-y-0.5 hover:bg-[#D4510A]"
+                >
+                  <Bot className="h-4 w-4" />
+                  Canlı AI Chatbot Demosunu Dene
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a
+                  href="#iletisim"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5CC] bg-white px-6 py-4 text-sm font-bold text-[#181412] shadow-sm transition hover:border-[#F26419] hover:text-[#F26419]"
+                >
+                  Projen İçin Teklif Al
+                </a>
+              </div>
+
+              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#6B5F57]">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#F26419]" /> 7/24 Otomatik Satış Asistanı
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#F26419]" /> 1–2 Günde Video Teslimi
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#F26419]" /> Hızlı &amp; SEO Uyumlu Web
+                </span>
+              </div>
             </div>
 
-            <form onSubmit={handleSubmit}>
-              <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontWeight: 700, fontSize: 15, color: "#F26419", paddingBottom: 8, borderBottom: "2px solid #F26419", margin: "28px 0 18px" }}>👤 İletişim Bilgileri</div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 18 }}>
-                <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>Ad Soyad *</label>
-                  <input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Ahmet Yılmaz"
-                    style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14 }} />
-                </div>
-                <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>Firma / Unvan</label>
-                  <input value={form.company} onChange={e => setForm({...form, company: e.target.value})} placeholder="ABC Emlak"
-                    style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14 }} />
-                </div>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 18 }}>
-                <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>E-posta *</label>
-                  <input type="email" required value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder="ahmet@email.com"
-                    style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14 }} />
-                </div>
-                <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>Telefon *</label>
-                  <input type="tel" required value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} placeholder="0555 000 00 00"
-                    style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14 }} />
-                </div>
-              </div>
-
-              <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontWeight: 700, fontSize: 15, color: "#F26419", paddingBottom: 8, borderBottom: "2px solid #F26419", margin: "28px 0 18px" }}>📍 Proje Bilgileri</div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 18 }}>
-                <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>İl *</label>
-                  <select required value={form.city} onChange={e => setForm({...form, city: e.target.value})}
-                    style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14 }}>
-                    <option value="">Seçin</option>
-                    {cities.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>İlçe *</label>
-                  <input required value={form.district} onChange={e => setForm({...form, district: e.target.value})} placeholder="İlçe adı"
-                    style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14 }} />
-                </div>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 18 }}>
-                <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>Proje / Arsa Adı</label>
-                  <input value={form.projectName} onChange={e => setForm({...form, projectName: e.target.value})} placeholder="örn: Yeşil Vadi Konutları"
-                    style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14 }} />
-                </div>
-                <div>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>Alan (m²)</label>
-                  <input value={form.area} onChange={e => setForm({...form, area: e.target.value})} placeholder="örn: 500"
-                    style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14 }} />
-                </div>
-              </div>
-              <div style={{ marginBottom: 18 }}>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>Google Maps Linki</label>
-                <input type="url" value={form.maps_link} onChange={e => setForm({...form, maps_link: e.target.value})} placeholder="https://maps.google.com/..."
-                  style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14 }} />
-              </div>
-
-              <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontWeight: 700, fontSize: 15, color: "#F26419", paddingBottom: 8, borderBottom: "2px solid #F26419", margin: "28px 0 18px" }}>✨ Detaylar</div>
-              <div style={{ marginBottom: 18 }}>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>Projeyi / Arsayı Anlatın *</label>
-                <textarea required value={form.description} onChange={e => setForm({...form, description: e.target.value})}
-                  placeholder="Öne çıkan özellikleri, konumu, yatırım avantajlarını anlatın." rows={5}
-                  style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14, resize: "vertical" }} />
-              </div>
-              <div style={{ marginBottom: 18 }}>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>Videoda Vurgulanmasını İstediğiniz Noktalar</label>
-                <textarea value={form.highlights} onChange={e => setForm({...form, highlights: e.target.value})}
-                  placeholder="örn: Yol genişletme projesi planlanıyor, merkeze yakınlık..." rows={3}
-                  style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14, resize: "vertical" }} />
-              </div>
-
-              <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontWeight: 700, fontSize: 15, color: "#F26419", paddingBottom: 8, borderBottom: "2px solid #F26419", margin: "28px 0 18px" }}>📐 Kroki / Plan (varsa)</div>
-              <div style={{ marginBottom: 18 }}>
-                <label htmlFor="krokiInput" style={{ display: "block", border: "2px dashed #E0D9D0", borderRadius: 12, padding: 28, textAlign: "center", cursor: "pointer", background: "#F7F4F1" }}>
-                  <div style={{ fontSize: 32, marginBottom: 8 }}>📐</div>
-                  <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 4 }}>Kroki, mimari plan veya teknik çizim yüklemek için tıklayın</div>
-                  <div style={{ fontSize: 11, color: "#777" }}>PDF, JPG, PNG, DWG formatları</div>
-                </label>
-                <input id="krokiInput" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.dwg" style={{ display: "none" }}
-                  onChange={e => setKrokiFiles(prev => [...prev, ...Array.from(e.target.files || [])])} />
-                <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {krokiFiles.map((f, i) => (
-                    <div key={i} style={{ background: "rgba(242,100,25,0.1)", border: "1px solid rgba(242,100,25,0.3)", color: "#F26419", fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 6 }}>📐 {f.name}</div>
-                  ))}
-                </div>
-              </div>
-
-              <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontWeight: 700, fontSize: 15, color: "#F26419", paddingBottom: 8, borderBottom: "2px solid #F26419", margin: "28px 0 18px" }}>📸 Fotoğraf ve Medya</div>
-              <div style={{ marginBottom: 18 }}>
-                <label htmlFor="photoInput" style={{ display: "block", border: "2px dashed #E0D9D0", borderRadius: 12, padding: 28, textAlign: "center", cursor: "pointer", background: "#F7F4F1" }}>
-                  <div style={{ fontSize: 32, marginBottom: 8 }}>🖼️</div>
-                  <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 4 }}>Fotoğraf yüklemek için tıklayın</div>
-                  <div style={{ fontSize: 11, color: "#777" }}>JPG, PNG formatları · Birden fazla seçilebilir</div>
-                </label>
-                <input id="photoInput" type="file" multiple accept="image/*" style={{ display: "none" }}
-                  onChange={e => setUploadedFiles(prev => [...prev, ...Array.from(e.target.files || [])])} />
-                <div style={{ marginTop: 10, display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {uploadedFiles.map((f, i) => (
-                    <div key={i} style={{ background: "rgba(242,100,25,0.1)", border: "1px solid rgba(242,100,25,0.3)", color: "#F26419", fontSize: 11, fontWeight: 600, padding: "4px 10px", borderRadius: 6 }}>📎 {f.name}</div>
-                  ))}
-                </div>
-              </div>
-              <div style={{ marginBottom: 18 }}>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>Drone Video Linki (varsa)</label>
-                <input type="url" value={form.drone_link} onChange={e => setForm({...form, drone_link: e.target.value})} placeholder="YouTube, Google Drive veya benzeri link"
-                  style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14 }} />
-              </div>
-              <div style={{ marginBottom: 18 }}>
-                <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#555", marginBottom: 6 }}>Ek Notlar</label>
-                <textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} placeholder="Eklemek istediğiniz başka bir şey var mı?" rows={2}
-                  style={{ width: "100%", border: "1px solid #E0D9D0", borderRadius: 10, padding: "10px 14px", fontSize: 14, resize: "vertical" }} />
-              </div>
-
-              {/* SÖZLEŞME */}
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 10, background: "#fff8f5", border: "1px solid rgba(242,100,25,0.2)", borderRadius: 10, padding: 16, marginBottom: 20 }}>
-                <input type="checkbox" checked={contractAccepted} onChange={e => setContractAccepted(e.target.checked)}
-                  style={{ width: "auto", marginTop: 3, accentColor: "#F26419" }} />
-                <label style={{ fontSize: 12, fontWeight: 400, color: "#333", cursor: "pointer", margin: 0 }}>
-                  <a href="#" onClick={(e) => { e.preventDefault(); setContractModalOpen(true) }} style={{ color: "#F26419", fontWeight: 600, textDecoration: "underline" }}>
-                    Hizmet Sözleşmesi ve KVKK Aydınlatma Metni
-                  </a>'ni okudum, kabul ediyorum. <span style={{ color: "#e53e3e" }}>*</span>
-                </label>
-              </div>
-
-              {/* ÖDEME YÖNTEMİ */}
-              <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontWeight: 700, fontSize: 15, color: "#F26419", paddingBottom: 8, borderBottom: "2px solid #F26419", margin: "28px 0 18px" }}>💳 Ödeme Yöntemi Seçin</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 20 }}>
-                <label style={{ display: "flex", alignItems: "center", gap: 12, border: paymentMethod === 'lemonsqueezy' ? "2px solid #F26419" : "2px solid #E0D9D0", background: paymentMethod === 'lemonsqueezy' ? "rgba(242,100,25,0.04)" : "white", borderRadius: 12, padding: 16, cursor: "pointer" }}>
-                  <input type="radio" name="paymentMethod" checked={paymentMethod === 'lemonsqueezy'} onChange={() => setPaymentMethod('lemonsqueezy')}
-                    style={{ width: 18, height: 18, accentColor: "#F26419" }} />
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 700, fontSize: 14 }}>Kredi/Banka Kartı ile Öde</div>
-                    <div style={{ fontSize: 11, color: "#777", marginTop: 2 }}>Güvenli ödeme altyapısı üzerinden anında ödeme</div>
+            {/* Right Interactive Visual Bento */}
+            <div className="lg:col-span-6">
+              <div className="relative rounded-3xl border border-[#EFE3D8] bg-[#181412] p-5 text-white shadow-2xl shadow-orange-950/15 sm:p-6">
+                {/* Top Mockup Header */}
+                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F26419] text-white">
+                      <Bot className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <div className="text-sm font-bold">Mustakit AI Satış Asistanı</div>
+                      <div className="flex items-center gap-1.5 text-[11px] text-emerald-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        WhatsApp &amp; Web Aktif • Yanıt: 1.8 sn
+                      </div>
+                    </div>
                   </div>
-                </label>
-                <label style={{ display: "flex", alignItems: "center", gap: 12, border: paymentMethod === 'shopier' ? "2px solid #F26419" : "2px solid #E0D9D0", background: paymentMethod === 'shopier' ? "rgba(242,100,25,0.04)" : "white", borderRadius: 12, padding: 16, cursor: "pointer" }}>
-                  <input type="radio" name="paymentMethod" checked={paymentMethod === 'shopier'} onChange={() => setPaymentMethod('shopier')}
-                    style={{ width: 18, height: 18, accentColor: "#F26419" }} />
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 700, fontSize: 14 }}>Shopier ile Öde</div>
-                    <div style={{ fontSize: 11, color: "#777", marginTop: 2 }}>Shopier güvenli ödeme sayfasına yönlendirilirsiniz</div>
+                  <span className="rounded-full bg-[#F26419]/20 border border-[#F26419]/40 px-3 py-1 text-[11px] font-bold text-[#FF9B61]">
+                    🔥 98/100 Sıcak Lead
+                  </span>
+                </div>
+
+                {/* Simulated Conversation */}
+                <div className="mt-4 space-y-3 text-xs">
+                  <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-white/10 px-4 py-3 text-white/90">
+                    Merhaba, Kadıköy&apos;de 12 milyon bütçeyle 3+1 satılık daire arıyorum. Nakit alacağım.
                   </div>
-                </label>
-              </div>
+                  <div className="max-w-[90%] rounded-2xl rounded-tl-sm border border-[#F26419]/30 bg-gradient-to-br from-[#241C17] to-[#1D1714] px-4 py-3 text-white/90">
+                    <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FF8C4B]">
+                      <Sparkles className="h-3 w-3" /> Mustakit AI Önerisi
+                    </div>
+                    Harika! Kriterlerinize tam uyan <strong>IST-101 Moda Sıfır 3+1 (11.85M TL)</strong> portföyümüz hazır. Yarın 14:00 için yer gösterimi planlayalım mı?
+                  </div>
+                </div>
 
-              <div style={{ background: "#fff8f5", border: "1px solid rgba(242,100,25,0.2)", borderRadius: 10, padding: "14px 16px", fontSize: 12, color: "#7a3a10", marginBottom: 20, lineHeight: 1.6 }}>
-                💳 Ön ödeme ile siparişinizi onaylayın, kalan tutarı video tesliminde ödeyin.
-              </div>
+                {/* Bottom Live Ecosystem Strip */}
+                <div className="mt-5 grid grid-cols-2 gap-3">
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
+                    <div className="flex items-center gap-2 text-[11px] font-semibold text-white/70">
+                      <CalendarCheck className="h-4 w-4 text-[#F26419]" />
+                      Otomatik Randevu
+                    </div>
+                    <div className="mt-1.5 text-sm font-bold text-white">
+                      Yarın • 14:00 Onaylandı
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-emerald-400">
+                      ✓ CRM&apos;e anında işlendi
+                    </div>
+                  </div>
 
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-                <button type="submit" disabled={loading}
-                  style={{ width: "100%", background: "#F26419", color: "white", fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: 15, fontWeight: 700, padding: 16, borderRadius: 12, border: "none", cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.6 : 1 }}>
-                  {loading ? 'Gönderiliyor...' : 'Ön Ödeme Yap →'}
-                </button>
-                <div style={{ fontSize: 11, color: "#777" }}>🔒 Güvenli ödeme · Bilgileriniz korunur</div>
+                  <Link
+                    href="/chatbot-demo"
+                    className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-[#F26419] to-[#D4510A] p-3.5 transition hover:brightness-110"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-white/85">
+                      <span>Canlı Test Et</span>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </div>
+                    <div className="mt-2 text-sm font-extrabold text-white">
+                      EmlakAI Demosunu Aç →
+                    </div>
+                  </Link>
+                </div>
               </div>
-            </form>
+            </div>
           </div>
-        </div>
-      </section>
 
-      {/* FAQ */}
-      <section style={{ padding: "64px 24px" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto" }}>
-          <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, color: "#F26419", marginBottom: 10, textAlign: "center" }}>Sık Sorulan Sorular</div>
-          <div style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "clamp(22px, 4vw, 32px)", fontWeight: 800, letterSpacing: -0.5, marginBottom: 36, textAlign: "center" }}>Aklınızdaki Sorular</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 680, margin: "0 auto" }}>
+          {/* METRICS STRIP */}
+          <div className="mt-16 grid grid-cols-2 gap-4 rounded-3xl border border-[#EFE3D8] bg-[#FAF6F2] p-6 sm:grid-cols-4 sm:p-8">
             {[
-              ['İki paket arasındaki fark ne?', 'Minimalist paket sade, seslendirmesiz bir video sunar. Standart paket ise profesyonel seslendirme, projenizin gerçekçi animasyonu ve drone görüntüleriyle tam prodüksiyon sunar.'],
-              ['Video ne kadar sürede teslim edilir?', 'Ödemeniz ve form bilgileriniz alındıktan sonra 1-2 iş günü içinde videonuz hazırlanır ve e-posta adresinize gönderilir.'],
-              ['Ön ödeme var mı?', 'Hayır, tek seferlik tam ödeme alınır. Ön ödeme veya kalan ödeme yoktur.'],
-              ['Hangi ödeme yöntemlerini kullanabilirim?', 'Kredi/banka kartı ile güvenli ödeme altyapımız üzerinden veya Shopier üzerinden ödeme yapabilirsiniz.'],
-              ['Revizyon hakkım var mı?', 'Her iki pakette de 1 revizyon hakkınız bulunmaktadır.'],
-            ].map(([q, a]) => (
-              <details key={q} style={{ border: "1px solid #E0D9D0", borderRadius: 12, overflow: "hidden" }}>
-                <summary style={{ padding: "16px 18px", fontWeight: 600, fontSize: 13, cursor: "pointer" }}>{q}</summary>
-                <p style={{ padding: "0 18px 16px", fontSize: 12, color: "#777", lineHeight: 1.7 }}>{a}</p>
-              </details>
+              { value: '7/24', label: 'Kesintisiz AI Müşteri Karşılama' },
+              { value: '< 3 sn', label: 'WhatsApp & Web Yanıt Süresi' },
+              { value: '1–2 Gün', label: 'Tanıtım Videosu Teslim Süresi' },
+              { value: '%100', label: 'Mobil, Hızlı & SEO Uyumlu Kod' },
+            ].map((stat) => (
+              <div key={stat.label} className="text-center sm:text-left">
+                <div className="font-head text-2xl font-extrabold text-[#F26419] sm:text-3xl">
+                  {stat.value}
+                </div>
+                <div className="mt-1 text-xs font-medium text-[#5F544D]">
+                  {stat.label}
+                </div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <footer style={{ background: "#1a1a1a", color: "rgba(255,255,255,0.5)", textAlign: "center", padding: 24, fontSize: 12 }}>
-        <p>© 2025 Müstakit · Müstakil evinizi yaptırmanın en şeffaf yolu</p>
-        <p style={{ marginTop: 6 }}>Arsa &amp; Yapı Projesi Video Servisi</p>
-      </footer>
+      {/* 3 CORE SERVICES SECTION */}
+      <section id="hizmetler" className="py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#F26419]">
+              Hizmetlerimiz
+            </span>
+            <h2 className="mt-3 font-head text-3xl font-extrabold tracking-tight text-[#181412] sm:text-4xl">
+              Dijital Büyümeniz İçin 3 Güçlü Çözüm
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#665A52] sm:text-base">
+              Ziyaretçiyi etkileyen web sitesi, dikkat çeken tanıtım videosu ve gelen her
+              talebi satışa çeviren yapay zeka asistanı.
+            </p>
+          </div>
 
-      {/* SÖZLEŞME MODAL */}
-      {contractModalOpen && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-          <div style={{ background: "white", borderRadius: 20, padding: 36, maxWidth: 600, width: "100%", textAlign: "left", maxHeight: "80vh", overflowY: "auto" }}>
-            <h3 style={{ fontSize: 20, fontWeight: 800, marginBottom: 16 }}>Müstakit Studio Hizmet Sözleşmesi</h3>
-            <div style={{ fontSize: 13, color: "#555", lineHeight: 1.8 }}>
-              <p style={{ marginBottom: 12 }}><strong>1. TARAFLAR</strong><br />Bu sözleşme, "Müstakit Studio" (Hizmet Sağlayıcı) ile formu dolduran ve ödeme yapan kişi/kurum (Müşteri) arasında akdedilmiştir.</p>
-              <p style={{ marginBottom: 12 }}><strong>2. HİZMETİN KAPSAMI</strong><br />Hizmet Sağlayıcı, Müşteri tarafından sağlanan bilgi, fotoğraf, kroki ve/veya plan dokümanlarını kullanarak profesyonel tanıtım videosu hazırlar.</p>
-              <p style={{ marginBottom: 12 }}><strong>3. TESLİMAT SÜRESİ</strong><br />Ödeme onayının alınmasından itibaren video, 1-2 iş günü içinde teslim edilir. Mücbir sebepler süreyi uzatabilir.</p>
-              <p style={{ marginBottom: 12 }}><strong>4. ÖDEME KOŞULLARI</strong><br />Hizmet bedeli, sipariş anında tek seferde tahsil edilir. Ön ödeme veya kısmi ödeme uygulanmaz.</p>
-              <p style={{ marginBottom: 12 }}><strong>5. İPTAL VE İADE</strong><br />Ödeme yapıldıktan sonra üretim süreci başlar. Üretimi tamamlanmış işler için iade yapılmaz.</p>
-              <p style={{ marginBottom: 12 }}><strong>6. REVİZYON HAKKI</strong><br />Her sipariş kapsamında 1 revizyon hakkı tanınır. Talepler teslim tarihinden itibaren 7 gün içinde iletilmelidir.</p>
-              <p style={{ marginBottom: 12 }}><strong>7. TELİF VE KULLANIM HAKLARI</strong><br />Teslim edilen video, Müşteri'nin ticari ve kişisel kullanımı için tam kullanım hakkı ile teslim edilir.</p>
-              <p style={{ marginBottom: 12 }}><strong>8. KİŞİSEL VERİLERİN KORUNMASI (KVKK)</strong><br />Paylaşılan bilgiler, 6698 sayılı KVKK kapsamında yalnızca hizmetin ifası amacıyla işlenir ve üçüncü kişilerle paylaşılmaz.</p>
-              <p style={{ marginBottom: 12 }}><strong>9. SORUMLULUK SINIRI</strong><br />Hizmet Sağlayıcı, Müşteri tarafından sağlanan bilgi ve görsellerin doğruluğundan sorumlu değildir.</p>
-              <p style={{ marginBottom: 12 }}><strong>10. UYUŞMAZLIKLARIN ÇÖZÜMÜ</strong><br />Bu sözleşmeden doğacak uyuşmazlıklarda Türkiye Cumhuriyeti yasaları yetkilidir.</p>
+          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {/* Service 1: AI Chatbot (Featured) */}
+            <div className="relative flex flex-col rounded-3xl border-2 border-[#F26419] bg-gradient-to-b from-[#FFF8F4] to-white p-7 shadow-xl shadow-orange-500/10">
+              <span className="absolute -top-3 right-6 rounded-full bg-[#F26419] px-3.5 py-1 text-[11px] font-bold text-white shadow">
+                🔥 En Çok Talep Gören
+              </span>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F26419] text-white shadow-md shadow-orange-500/25">
+                <Bot className="h-6 w-6" />
+              </div>
+              <h3 className="mt-5 font-head text-xl font-extrabold text-[#181412]">
+                AI Sanal Chatbot &amp; Satış Asistanı
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#5F544D]">
+                Sıradan soru-cevap botlarını unutun. Portföyünüzü veya ürünlerinizi tanıyan,
+                sıcak müşteriyi puanlayıp otomatik randevu alan akıllı satış asistanı.
+              </p>
+
+              <ul className="mt-5 space-y-2.5 text-xs font-medium text-[#3D3530]">
+                {[
+                  'WhatsApp Business, Instagram DM ve Web Sitesi entegrasyonu',
+                  'Otomatik bütçe/ihtiyaç analizi ve 0–100 Sıcak Lead skorlama',
+                  'Takvime anında randevu yazma ve CRM paneli senkronizasyonu',
+                  'Canlı Danışman Devralma (Human Handoff) & Çok dilli destek',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#F26419]" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-auto pt-7">
+                <Link
+                  href="/chatbot-demo"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F26419] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#D4510A]"
+                >
+                  Canlı Chatbot Demosunu Test Et
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
-            <button onClick={() => setContractModalOpen(false)}
-              style={{ width: "100%", marginTop: 16, background: "none", border: "1px solid #E0D9D0", color: "#1A1A1A", fontSize: 13, fontWeight: 600, padding: 11, borderRadius: 10, cursor: "pointer" }}>
-              Kapat
-            </button>
+
+            {/* Service 2: Web Design & Software */}
+            <div className="flex flex-col rounded-3xl border border-[#EAE0D7] bg-white p-7 shadow-sm transition hover:border-[#F26419]/50 hover:shadow-lg">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF3ED] text-[#F26419]">
+                <Globe className="h-6 w-6" />
+              </div>
+              <h3 className="mt-5 font-head text-xl font-extrabold text-[#181412]">
+                Profesyonel Web Sitesi &amp; Özel Yazılım
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#5F544D]">
+                Markanızı rakiplerinizden ayıran, milisaniyeler içinde açılan, Google SEO
+                uyumlu ve dönüşüm odaklı modern kurumsal web siteleri.
+              </p>
+
+              <ul className="mt-5 space-y-2.5 text-xs font-medium text-[#3D3530]">
+                {[
+                  'Modern Next.js & React mimarisi ile ultra yüksek hız',
+                  'Sektörünüze özel UI/UX tasarım (hazır şablon değil)',
+                  'Mobil öncelikli görünüm ve teknik SEO altyapısı',
+                  'Yönetim paneli, online teklif, randevu ve ödeme entegrasyonu',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#F26419]" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-auto pt-7 flex flex-col gap-2">
+                <a
+                  href="#iletisim"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#181412] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#F26419]"
+                >
+                  Web Sitesi Teklifi Al
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+                <a
+                  href="/nakliye"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-center text-[11px] font-semibold text-[#8C7B70] hover:text-[#F26419]"
+                >
+                  Örnek demo siteyi incele (/nakliye) →
+                </a>
+              </div>
+            </div>
+
+            {/* Service 3: Video Production */}
+            <div className="flex flex-col rounded-3xl border border-[#EAE0D7] bg-white p-7 shadow-sm transition hover:border-[#F26419]/50 hover:shadow-lg">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF3ED] text-[#F26419]">
+                <Video className="h-6 w-6" />
+              </div>
+              <h3 className="mt-5 font-head text-xl font-extrabold text-[#181412]">
+                Tanıtım &amp; Proje Video Hizmetleri
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#5F544D]">
+                Arsa, inşaat projesi, gayrimenkul ve markalar için dikkat çekici, güven veren
+                ve reklam performansını katlayan profesyonel video prodüksiyonu.
+              </p>
+
+              <ul className="mt-5 space-y-2.5 text-xs font-medium text-[#3D3530]">
+                {[
+                  'Arsa, villa ve inşaat projeleri için gerçekçi animasyonlar',
+                  'Drone görüntüleri, lokasyon grafikleri ve bilgi kartları',
+                  'Profesyonel Türkçe / İngilizce seslendirme ve müzik kurgusu',
+                  'Reels, Shorts, YouTube ve ilan sitelerine hazır 1–2 günde teslim',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#F26419]" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-auto pt-7">
+                <Link
+                  href="/video-siparis"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#181412] bg-white px-4 py-3 text-xs font-bold text-[#181412] transition hover:border-[#F26419] hover:bg-[#FFF3ED] hover:text-[#D4510A]"
+                >
+                  <Film className="h-4 w-4" />
+                  Video Paketleri &amp; Sipariş
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
-      )}
+      </section>
 
-      {/* ÖDEME MODAL */}
-      {paymentModalOpen && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-          <div style={{ background: "white", borderRadius: 20, padding: 36, maxWidth: 480, width: "100%", textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 14 }}>{paymentMethod === 'shopier' ? '🛍️' : '💳'}</div>
-            <h3 style={{ fontSize: 20, fontWeight: 800, marginBottom: 12 }}>{paymentMethod === 'shopier' ? 'Shopier ile Ödeme' : 'Kart ile Ödeme'}</h3>
-            <p style={{ fontSize: 13, color: "#777", marginBottom: 20, lineHeight: 1.6 }}>Formunuz alındı. Aşağıdaki butona tıklayarak ödemenizi tamamlayın.</p>
-            <div style={{ display: "flex", gap: 10 }}>
-              <button onClick={() => setPaymentModalOpen(false)}
-                style={{ flex: 1, background: "none", border: "1px solid #E0D9D0", color: "#1A1A1A", fontSize: 13, fontWeight: 600, padding: 11, borderRadius: 10, cursor: "pointer" }}>
-                İptal
-              </button>
-              <a href={paymentUrl} target="_blank" rel="noreferrer" onClick={handlePaymentClick}
-                style={{ flex: 2, background: "#F26419", color: "white", border: "none", fontSize: 13, fontWeight: 700, padding: 11, borderRadius: 10, cursor: "pointer", textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                Ödemeye Git →
+      {/* AI CHATBOT FLAGSHIP SPOTLIGHT (DARK SECTION) */}
+      <section
+        id="ai-chatbot"
+        className="relative overflow-hidden bg-[#14110F] py-20 text-white sm:py-24"
+      >
+        <div className="pointer-events-none absolute -right-40 top-10 h-96 w-96 rounded-full bg-[#F26419]/20 blur-3xl" />
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#F26419]/40 bg-[#F26419]/15 px-3.5 py-1 text-xs font-bold text-[#FF9B61]">
+                <Flame className="h-3.5 w-3.5" />
+                Mustakit AI Yazılım Çözümü
+              </div>
+              <h2 className="mt-4 font-head text-3xl font-extrabold leading-tight sm:text-4xl">
+                Gece 02:00&apos;de Gelen Müşteriyi Kaçırmayan{' '}
+                <span className="text-[#F26419]">Akıllı Satış Asistanı</span>
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-white/75 sm:text-base">
+                Reklamlara harcadığınız bütçenin büyük kısmı geç dönülen mesajlar yüzünden
+                boşa gider. Geliştirdiğimiz AI Chatbot yazılımı; gayrimenkul ofisleri,
+                klinikler, otomotiv bayileri ve e-ticaret markaları için müşteriyi saniyeler
+                içinde karşılar, sıcak alıcıyı seçer ve satış ekibinize hazır randevu teslim
+                eder.
+              </p>
+
+              <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {[
+                  {
+                    icon: MessageCircle,
+                    title: 'WhatsApp & Web Tek Panel',
+                    desc: 'Tüm mesajlar ve AI analizleri tek danışman CRM ekranında toplanır.',
+                  },
+                  {
+                    icon: TrendingUp,
+                    title: '0–100 Sıcak Müşteri Skoru',
+                    desc: 'Sadece fiyat soranla nakit/acil alıcıyı otomatik olarak ayırır.',
+                  },
+                  {
+                    icon: CalendarCheck,
+                    title: 'Otomatik Randevu & Kredi',
+                    desc: 'Uygun saatte randevu oluşturur, taksit ve konum bilgisi paylaşır.',
+                  },
+                  {
+                    icon: ShieldCheck,
+                    title: 'Canlı Danışman Devralma',
+                    desc: 'Tek anahtarla AI durur, satış danışmanınız sohbeti devralır.',
+                  },
+                ].map((feat) => {
+                  const Icon = feat.icon
+                  return (
+                    <div
+                      key={feat.title}
+                      className="rounded-2xl border border-white/10 bg-white/5 p-4"
+                    >
+                      <Icon className="h-5 w-5 text-[#F26419]" />
+                      <h3 className="mt-2.5 text-sm font-bold text-white">
+                        {feat.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-white/65">
+                        {feat.desc}
+                      </p>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  href="/chatbot-demo"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-[#F26419] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-[#D4510A]"
+                >
+                  Canlı Demoyu Şimdi Dene
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a
+                  href="#iletisim"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-white/20 px-6 py-3.5 text-sm font-bold text-white transition hover:border-[#F26419] hover:text-[#FF9B61]"
+                >
+                  Sektörüme Özel Uyarla
+                </a>
+              </div>
+            </div>
+
+            {/* Right Interactive Preview Card */}
+            <div className="lg:col-span-6">
+              <div className="rounded-3xl border border-white/10 bg-[#1E1916] p-6 shadow-2xl">
+                <div className="flex items-center justify-between text-xs text-white/60">
+                  <span className="font-mono">mustakit.com/chatbot-demo</span>
+                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-semibold text-emerald-300">
+                    Canlı Demo Hazır
+                  </span>
+                </div>
+
+                <div className="mt-5 space-y-3">
+                  <div className="rounded-2xl border border-white/10 bg-[#14110F] p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-white">
+                        Otomatik Çıkarılan Müşteri Profili
+                      </span>
+                      <span className="text-xs font-extrabold text-[#F26419]">
+                        100 / 100 Puan
+                      </span>
+                    </div>
+                    <div className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+                      {[
+                        ['İşlem', 'Satılık'],
+                        ['Bölge', 'Kadıköy'],
+                        ['Bütçe', '12M TL'],
+                        ['Oda', '3+1'],
+                        ['Ödeme', 'Nakit'],
+                        ['Durum', 'Randevu ✓'],
+                      ].map(([k, v]) => (
+                        <div
+                          key={k}
+                          className="rounded-xl border border-white/10 bg-white/5 px-2.5 py-2"
+                        >
+                          <div className="text-[10px] text-white/50">{k}</div>
+                          <div className="font-bold text-white">{v}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#F26419]/30 bg-gradient-to-r from-[#F26419]/20 to-transparent p-4">
+                    <div className="text-xs font-bold text-[#FF9B61]">
+                      ⚡ Hangi Sektörlere Kuruyoruz?
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-medium text-white/85">
+                      {[
+                        'Gayrimenkul Ofisleri',
+                        'Diş & Estetik Klinikleri',
+                        'Otomotiv Bayileri',
+                        'E-Ticaret Markaları',
+                        'Oteller & Turizm',
+                        'Eğitim & Kurslar',
+                      ].map((s) => (
+                        <span
+                          key={s}
+                          className="rounded-lg bg-white/10 px-2.5 py-1"
+                        >
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* VIDEO PRODUCTION SHOWCASE */}
+      <section id="video-produksiyon" className="bg-[#FAF6F2] py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            {/* Cinema Video Preview */}
+            <div className="lg:col-span-6">
+              <div className="relative overflow-hidden rounded-3xl border border-[#E5D9CE] bg-[#181412] shadow-2xl">
+                <video
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="aspect-video w-full object-cover opacity-90"
+                >
+                  <source src="/videos/hero-bg.mp4" type="video/mp4" />
+                </video>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#FF9B61]">
+                      Mustakit Studio Prodüksiyon
+                    </div>
+                    <div className="text-sm font-extrabold">
+                      Arsa, İnşaat &amp; Marka Tanıtım Filmleri
+                    </div>
+                  </div>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F26419] text-white shadow-lg">
+                    <Play className="h-4 w-4 fill-white ml-0.5" />
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Copy */}
+            <div className="lg:col-span-6">
+              <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#F26419]">
+                Video Hizmetlerimiz
+              </span>
+              <h2 className="mt-3 font-head text-3xl font-extrabold tracking-tight text-[#181412] sm:text-4xl">
+                İlan ve Reklamlarınızı 5 Kat Daha Etkili Kılan Tanıtım Videoları
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[#5F544D] sm:text-base">
+                Fotoğraf artık tek başına yetmiyor. Arsanızı, inşaat projenizi veya
+                işletmenizi gerçekçi drone perspektifleri, profesyonel seslendirme ve
+                akıcı grafiklerle anlatan videoları <strong>1–2 iş günü</strong> içinde
+                hazırlayıp teslim ediyoruz.
+              </p>
+
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl border border-[#E5D9CE] bg-white p-4">
+                  <div className="text-xs font-bold text-[#8C7B70]">Minimalist Video</div>
+                  <div className="mt-1 font-head text-2xl font-extrabold text-[#F26419]">
+                    1.500 TL
+                  </div>
+                  <p className="mt-1 text-xs text-[#665A52]">
+                    30 sn müzikli, grafikli ve animasyonlu hızlı tanıtım videosu.
+                  </p>
+                </div>
+                <div className="rounded-2xl border-2 border-[#F26419] bg-white p-4">
+                  <div className="text-xs font-bold text-[#F26419]">
+                    Standart Prodüksiyon ★
+                  </div>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <span className="font-head text-2xl font-extrabold text-[#F26419]">
+                      2.500 TL
+                    </span>
+                    <span className="text-xs text-[#9A8B80] line-through">3.000 TL</span>
+                  </div>
+                  <p className="mt-1 text-xs text-[#665A52]">
+                    Seslendirmeli, drone görüntülü ve tam kurgulu premium video.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                  href="/video-siparis"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-[#F26419] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 transition hover:bg-[#D4510A]"
+                >
+                  Hemen Video Siparişi Ver
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a
+                  href="#iletisim"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5CC] bg-white px-5 py-3.5 text-sm font-bold text-[#181412] transition hover:border-[#F26419] hover:text-[#F26419]"
+                >
+                  Kurumsal Video Teklifi
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PROCESS SECTION */}
+      <section className="py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#F26419]">
+              Nasıl Çalışıyoruz?
+            </span>
+            <h2 className="mt-3 font-head text-3xl font-extrabold text-[#181412] sm:text-4xl">
+              3 Adımda Anahtar Teslim Dijital Dönüşüm
+            </h2>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {[
+              {
+                step: '01',
+                icon: Layers,
+                title: 'İhtiyaç Analizi & Planlama',
+                desc: 'Sektörünüzü, hedef kitlenizi ve satış sürecinizi dinleyip size en yüksek geri dönüşü sağlayacak yol haritasını çıkarıyoruz.',
+              },
+              {
+                step: '02',
+                icon: Code2,
+                title: 'Tasarım, Yazılım & Prodüksiyon',
+                desc: 'Web sitenizi, tanıtım videolarınızı ve markanıza özel eğitilmiş AI chatbotunuzu modern standartlarda hazırlıyoruz.',
+              },
+              {
+                step: '03',
+                icon: Rocket,
+                title: 'Canlı Yayın & Sürekli Destek',
+                desc: 'Domain, WhatsApp ve CRM bağlantılarınızı tamamlayıp sistemi canlıya alıyor, büyüdükçe yanınızda olmaya devam ediyoruz.',
+              },
+            ].map((item) => {
+              const Icon = item.icon
+              return (
+                <div
+                  key={item.step}
+                  className="rounded-3xl border border-[#EAE0D7] bg-white p-7 shadow-sm"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF3ED] text-[#F26419]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="font-head text-4xl font-extrabold text-[#EFE5DC]">
+                      {item.step}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 font-head text-lg font-extrabold text-[#181412]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#665A52]">
+                    {item.desc}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* PACKAGES SECTION */}
+      <section id="paketler" className="bg-[#FAF6F2] py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#F26419]">
+              Çözüm Paketleri
+            </span>
+            <h2 className="mt-3 font-head text-3xl font-extrabold text-[#181412] sm:text-4xl">
+              İşletmenize Uygun Hizmeti Seçin
+            </h2>
+            <p className="mt-3 text-sm text-[#665A52]">
+              Tek bir hizmetle başlayabilir veya Web + Video + AI Chatbot üçlüsüyle tam dijital
+              satış sistemi kurabilirsiniz.
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {/* Video Package */}
+            <div className="flex flex-col rounded-3xl border border-[#E5D9CE] bg-white p-7">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#8C7B70]">
+                Video Prodüksiyon
+              </div>
+              <div className="mt-2 font-head text-3xl font-extrabold text-[#181412]">
+                1.500 TL&apos;den
+              </div>
+              <p className="mt-2 text-xs text-[#665A52]">
+                Arsa, inşaat ve marka tanıtım videoları — 1–2 iş günü teslim.
+              </p>
+              <ul className="mt-6 space-y-2.5 text-xs text-[#3D3530] flex-1">
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> 30–60 sn profesyonel kurgu
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> Gerçekçi animasyon &amp; drone
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> Profesyonel seslendirme seçeneği
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> 1 ücretsiz revizyon hakkı
+                </li>
+              </ul>
+              <Link
+                href="/video-siparis"
+                className="mt-7 block rounded-xl border border-[#181412] py-3 text-center text-xs font-bold text-[#181412] transition hover:border-[#F26419] hover:text-[#F26419]"
+              >
+                Video Siparişi Oluştur
+              </Link>
+            </div>
+
+            {/* AI Chatbot Featured Package */}
+            <div className="relative flex flex-col rounded-3xl border-2 border-[#F26419] bg-[#181412] p-7 text-white shadow-2xl shadow-orange-950/20">
+              <span className="absolute -top-3 right-6 rounded-full bg-[#F26419] px-3 py-1 text-[11px] font-bold text-white">
+                Önerilen Sistem
+              </span>
+              <div className="text-xs font-bold uppercase tracking-wider text-[#FF9B61]">
+                AI Sanal Chatbot + CRM
+              </div>
+              <div className="mt-2 font-head text-3xl font-extrabold text-white">
+                Özel Kurulum
+              </div>
+              <p className="mt-2 text-xs text-white/70">
+                Kurulum + aylık bakım modeliyle 7/24 satış ve randevu asistanı.
+              </p>
+              <ul className="mt-6 space-y-2.5 text-xs text-white/90 flex-1">
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> WhatsApp &amp; Web Widget kurulumu
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> Portföy/ürün hafızası &amp; eşleştirme
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> Otomatik Lead Skorlama &amp; Randevu
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> White-label yönetim paneli + destek
+                </li>
+              </ul>
+              <div className="mt-7 flex flex-col gap-2">
+                <Link
+                  href="/chatbot-demo"
+                  className="block rounded-xl bg-[#F26419] py-3 text-center text-xs font-bold text-white transition hover:bg-[#D4510A]"
+                >
+                  Canlı Demoyu Dene →
+                </Link>
+                <a
+                  href="#iletisim"
+                  className="block rounded-xl border border-white/20 py-2.5 text-center text-xs font-semibold text-white/90 transition hover:border-[#F26419]"
+                >
+                  Fiyat Teklifi İste
+                </a>
+              </div>
+            </div>
+
+            {/* Web Site Package */}
+            <div className="flex flex-col rounded-3xl border border-[#E5D9CE] bg-white p-7">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#8C7B70]">
+                Kurumsal Web Sitesi
+              </div>
+              <div className="mt-2 font-head text-3xl font-extrabold text-[#181412]">
+                Anahtar Teslim
+              </div>
+              <p className="mt-2 text-xs text-[#665A52]">
+                Markanıza özel tasarımlı, hızlı ve SEO uyumlu modern web sitesi.
+              </p>
+              <ul className="mt-6 space-y-2.5 text-xs text-[#3D3530] flex-1">
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> Özel UI/UX tasarım &amp; mobil uyum
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> Google SEO &amp; hız optimizasyonu
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> WhatsApp &amp; form entegrasyonları
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-[#F26419]" /> SSL, domain ve canlı yayın kurulumu
+                </li>
+              </ul>
+              <a
+                href="#iletisim"
+                className="mt-7 block rounded-xl bg-[#181412] py-3 text-center text-xs font-bold text-white transition hover:bg-[#F26419]"
+              >
+                Web Sitesi Teklifi Al
               </a>
             </div>
           </div>
         </div>
-      )}
-    </main>
+      </section>
+
+      {/* FAQ SECTION */}
+      <section id="sss" className="py-20 sm:py-24">
+        <div className="mx-auto max-w-3xl px-5 sm:px-8">
+          <div className="text-center">
+            <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#F26419]">
+              Sık Sorulan Sorular
+            </span>
+            <h2 className="mt-3 font-head text-3xl font-extrabold text-[#181412]">
+              Merak Edilenler
+            </h2>
+          </div>
+
+          <div className="mt-10 space-y-3">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx
+              return (
+                <div
+                  key={item.q}
+                  className="overflow-hidden rounded-2xl border border-[#EAE0D7] bg-white transition"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-[#181412]"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#F26419] transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-5 text-xs leading-relaxed text-[#5F544D] sm:text-sm">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT / QUOTE CTA SECTION */}
+      <section id="iletisim" className="bg-[#FFF7F2] py-20 sm:py-24 border-t border-[#F2E4D9]">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 gap-10 rounded-3xl border border-[#EED9C8] bg-white p-6 shadow-xl shadow-orange-900/5 sm:p-10 lg:grid-cols-12">
+            {/* Left Info */}
+            <div className="lg:col-span-5 flex flex-col justify-between">
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#F26419]">
+                  Ücretsiz Ön Görüşme
+                </span>
+                <h2 className="mt-3 font-head text-3xl font-extrabold text-[#181412]">
+                  Projenizi Birlikte Hayata Geçirelim
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#5F544D]">
+                  Web sitesi, tanıtım videosu veya işletmenize özel AI chatbot için formu
+                  doldurun; aynı gün içinde size özel teklif ve demo planıyla dönüş yapalım.
+                </p>
+
+                <div className="mt-8 space-y-3">
+                  <a
+                    href="mailto:info@mustakit.com"
+                    className="flex items-center gap-3.5 rounded-2xl border border-[#EFE3D8] bg-[#FAF6F2] p-4 transition hover:border-[#F26419]"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F26419] text-white">
+                      <Mail className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <div className="text-[11px] font-semibold text-[#8C7B70]">E-posta</div>
+                      <div className="text-sm font-bold text-[#181412]">info@mustakit.com</div>
+                    </div>
+                  </a>
+
+                  <a
+                    href="https://instagram.com/mustakit"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-3.5 rounded-2xl border border-[#EFE3D8] bg-[#FAF6F2] p-4 transition hover:border-[#F26419]"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#181412] text-white">
+                      <Instagram className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <div className="text-[11px] font-semibold text-[#8C7B70]">Instagram</div>
+                      <div className="text-sm font-bold text-[#181412]">@mustakit</div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+
+              <div className="mt-8 flex items-center gap-2 text-xs text-[#7D6E64]">
+                <Clock className="h-4 w-4 text-[#F26419]" />
+                Ortalama dönüş süremiz: Aynı gün içinde
+              </div>
+            </div>
+
+            {/* Right Quote Form */}
+            <div className="lg:col-span-7">
+              {formSent ? (
+                <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50/60 p-8 text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white">
+                    <Check className="h-7 w-7" />
+                  </div>
+                  <h3 className="mt-4 font-head text-xl font-extrabold text-[#181412]">
+                    Talebiniz Alındı!
+                  </h3>
+                  <p className="mt-2 max-w-md text-sm text-[#5F544D]">
+                    Teşekkürler <strong>{contactForm.name}</strong>.{' '}
+                    <strong>{contactForm.service}</strong> talebiniz için en kısa sürede{' '}
+                    <strong>{contactForm.phone}</strong> üzerinden size dönüş yapacağız.
+                  </p>
+                  <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <Link
+                      href="/chatbot-demo"
+                      className="rounded-xl bg-[#F26419] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#D4510A]"
+                    >
+                      Bu Sırada AI Demosunu Dene →
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFormSent(false)
+                        setContactForm({
+                          name: '',
+                          company: '',
+                          phone: '',
+                          service: 'AI Sanal Chatbot & CRM',
+                          message: '',
+                        })
+                      }}
+                      className="rounded-xl border border-[#DFD5CC] bg-white px-4 py-2.5 text-xs font-semibold text-[#5F544D]"
+                    >
+                      Yeni Form Gönder
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleContactSubmit}
+                  className="rounded-2xl border border-[#EFE3D8] bg-[#FAF6F2] p-6 space-y-4"
+                >
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-bold text-[#3D3530]">
+                        Ad Soyad *
+                      </label>
+                      <input
+                        required
+                        value={contactForm.name}
+                        onChange={(e) =>
+                          setContactForm({ ...contactForm, name: e.target.value })
+                        }
+                        placeholder="Ahmet Yılmaz"
+                        className="mt-1.5 w-full rounded-xl border border-[#E0D6CC] bg-white px-3.5 py-2.5 text-sm focus:border-[#F26419] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-[#3D3530]">
+                        Firma / Marka
+                      </label>
+                      <input
+                        value={contactForm.company}
+                        onChange={(e) =>
+                          setContactForm({ ...contactForm, company: e.target.value })
+                        }
+                        placeholder="Firma adınız"
+                        className="mt-1.5 w-full rounded-xl border border-[#E0D6CC] bg-white px-3.5 py-2.5 text-sm focus:border-[#F26419] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-bold text-[#3D3530]">
+                        Telefon / WhatsApp *
+                      </label>
+                      <input
+                        required
+                        type="tel"
+                        value={contactForm.phone}
+                        onChange={(e) =>
+                          setContactForm({ ...contactForm, phone: e.target.value })
+                        }
+                        placeholder="05XX XXX XX XX"
+                        className="mt-1.5 w-full rounded-xl border border-[#E0D6CC] bg-white px-3.5 py-2.5 text-sm focus:border-[#F26419] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-[#3D3530]">
+                        İlgilendiğiniz Hizmet
+                      </label>
+                      <select
+                        value={contactForm.service}
+                        onChange={(e) =>
+                          setContactForm({ ...contactForm, service: e.target.value })
+                        }
+                        className="mt-1.5 w-full rounded-xl border border-[#E0D6CC] bg-white px-3.5 py-2.5 text-sm focus:border-[#F26419] focus:outline-none"
+                      >
+                        <option>AI Sanal Chatbot &amp; CRM</option>
+                        <option>Kurumsal Web Sitesi &amp; Yazılım</option>
+                        <option>Tanıtım &amp; Proje Videosu</option>
+                        <option>Komple Dijital Paket (Web + Video + AI)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#3D3530]">
+                      Projenizden Kısaca Bahsedin
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={contactForm.message}
+                      onChange={(e) =>
+                        setContactForm({ ...contactForm, message: e.target.value })
+                      }
+                      placeholder="Sektörünüz, hedefleriniz veya merak ettikleriniz..."
+                      className="mt-1.5 w-full rounded-xl border border-[#E0D6CC] bg-white px-3.5 py-2.5 text-sm focus:border-[#F26419] focus:outline-none"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F26419] py-3.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 transition hover:bg-[#D4510A]"
+                  >
+                    <Send className="h-4 w-4" />
+                    Ücretsiz Teklif ve Demo Talep Et
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="bg-[#14110F] py-12 text-white/65">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 gap-8 border-b border-white/10 pb-8 md:grid-cols-4">
+            <div className="md:col-span-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F26419] text-white">
+                  <Zap className="h-4 w-4 fill-white" />
+                </span>
+                <span className="font-head text-lg font-extrabold text-white">
+                  Musta<span className="text-[#F26419]">kit</span>
+                </span>
+              </div>
+              <p className="mt-3 max-w-sm text-xs leading-relaxed">
+                Web sitesi tasarımı, profesyonel tanıtım videoları ve 7/24 satış yapan AI
+                chatbot çözümleriyle markaları dijitalde büyütüyoruz.
+              </p>
+            </div>
+
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-white">
+                Hizmetler &amp; Demolar
+              </div>
+              <ul className="mt-3 space-y-2 text-xs">
+                <li>
+                  <Link href="/chatbot-demo" className="hover:text-[#F26419]">
+                    Canlı AI Chatbot Demosu
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/video-siparis" className="hover:text-[#F26419]">
+                    Video Prodüksiyon Siparişi
+                  </Link>
+                </li>
+                <li>
+                  <a href="/nakliye" className="hover:text-[#F26419]">
+                    Örnek Web Sitesi Demosu
+                  </a>
+                </li>
+                <li>
+                  <Link href="/iletisim" className="hover:text-[#F26419]">
+                    İletişim
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-white">
+                Bize Ulaşın
+              </div>
+              <ul className="mt-3 space-y-2 text-xs">
+                <li>info@mustakit.com</li>
+                <li>
+                  <a
+                    href="https://instagram.com/mustakit"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#F26419]"
+                  >
+                    Instagram @mustakit
+                  </a>
+                </li>
+                <li>mustakit.com</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-col items-center justify-between gap-2 text-xs sm:flex-row">
+            <div>© 2026 Mustakit. Tüm hakları saklıdır.</div>
+            <div className="text-white/45">
+              Web • Video • Yapay Zeka Çözümleri
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
   )
 }

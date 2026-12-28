@@ -1,67 +1,107 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { ArrowLeft, Bot, Film, Instagram, Mail, Zap } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "İletişim | Müstakit Studio",
-  description: "Müstakit Studio ile iletişime geçin. Arsa veya inşaat proje videonuz için sorularınızı bize ulaştırın.",
+  title: "İletişim | Mustakit — Web, Video ve AI Çözümleri",
+  description:
+    "Mustakit ile iletişime geçin. Web sitesi, profesyonel tanıtım videosu ve 7/24 AI chatbot çözümlerimiz için aynı gün dönüş yapıyoruz.",
 }
 
 export default function IletisimPage() {
   return (
-    <main style={{ fontFamily: "Inter, sans-serif", background: "#fff", minHeight: "100vh" }}>
-      <nav style={{ borderBottom: "1px solid #E0D9D0" }}>
-        <div style={{ maxWidth: 800, margin: "0 auto", padding: "0 24px", height: 64, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Link href="/" style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontWeight: 800, fontSize: 20, color: "#F26419", textDecoration: "none" }}>
-            Müstakit <span style={{ color: "#1a1a1a", fontWeight: 400, fontSize: 14 }}>Studio</span>
+    <main className="min-h-screen bg-[#FAF6F2] text-[#181412]">
+      <header className="border-b border-[#EAE0D7] bg-white">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
+          <Link href="/" className="flex items-center gap-2 font-head text-lg font-extrabold">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F26419] text-white">
+              <Zap className="h-4 w-4 fill-white" />
+            </span>
+            <span>
+              Musta<span className="text-[#F26419]">kit</span>
+            </span>
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5F544D] hover:text-[#F26419]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Ana Sayfaya Dön
           </Link>
         </div>
-      </nav>
+      </header>
 
-      <section style={{ maxWidth: 640, margin: "0 auto", padding: "80px 24px", textAlign: "center" }}>
-        <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2, color: "#F26419", marginBottom: 12 }}>
+      <section className="mx-auto max-w-xl px-6 py-20 text-center">
+        <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#F26419]">
           İletişim
-        </div>
-        <h1 style={{ fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "clamp(26px, 4vw, 36px)", fontWeight: 800, marginBottom: 16 }}>
+        </span>
+        <h1 className="mt-3 font-head text-3xl font-extrabold sm:text-4xl">
           Bize Ulaşın
         </h1>
-        <p style={{ fontSize: 15, color: "#777", lineHeight: 1.7, marginBottom: 48 }}>
-          Arsa veya inşaat proje videonuzla ilgili sorularınız mı var? Aşağıdaki kanallardan
-          bize ulaşabilirsiniz. Genellikle aynı gün içinde dönüş yapıyoruz.
+        <p className="mt-3 text-sm leading-relaxed text-[#5F544D]">
+          Web sitesi, tanıtım videosu veya AI sanal chatbot projeniz için aşağıdaki
+          kanallardan bize ulaşabilirsiniz. Genellikle aynı gün içinde dönüş yapıyoruz.
         </p>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 420, margin: "0 auto" }}>
-          <a href="mailto:info@mustakit.com" style={{ display: "flex", alignItems: "center", gap: 16, background: "#F7F4F1", border: "1px solid #E0D9D0", borderRadius: 14, padding: "20px 24px", textDecoration: "none", textAlign: "left" }}>
-            <div style={{ fontSize: 28 }}>✉️</div>
+        <div className="mt-10 space-y-3.5 text-left">
+          <a
+            href="mailto:info@mustakit.com"
+            className="flex items-center gap-4 rounded-2xl border border-[#E5D9CE] bg-white p-5 shadow-sm transition hover:border-[#F26419]"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF3ED] text-[#F26419]">
+              <Mail className="h-5 w-5" />
+            </span>
             <div>
-              <div style={{ fontSize: 12, color: "#777", marginBottom: 2 }}>E-posta</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "#1a1a1a" }}>info@mustakit.com</div>
+              <div className="text-xs text-[#8C7B70]">E-posta</div>
+              <div className="text-base font-bold text-[#181412]">info@mustakit.com</div>
             </div>
           </a>
 
-          <a href="https://wa.me/905XXXXXXXXX" target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: 16, background: "#F7F4F1", border: "1px solid #E0D9D0", borderRadius: 14, padding: "20px 24px", textDecoration: "none", textAlign: "left" }}>
-            <div style={{ fontSize: 28 }}>💬</div>
+          <a
+            href="https://instagram.com/mustakit"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-4 rounded-2xl border border-[#E5D9CE] bg-white p-5 shadow-sm transition hover:border-[#F26419]"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#181412] text-white">
+              <Instagram className="h-5 w-5" />
+            </span>
             <div>
-              <div style={{ fontSize: 12, color: "#777", marginBottom: 2 }}>WhatsApp</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "#1a1a1a" }}>Hemen Mesaj Gönder</div>
+              <div className="text-xs text-[#8C7B70]">Instagram</div>
+              <div className="text-base font-bold text-[#181412]">@mustakit</div>
             </div>
           </a>
 
-          <Link href="https://studio.mustakit.com" style={{ display: "flex", alignItems: "center", gap: 16, background: "#F26419", borderRadius: 14, padding: "20px 24px", textDecoration: "none", textAlign: "left" }}>
-            <div style={{ fontSize: 28 }}>🎬</div>
+          <Link
+            href="/chatbot-demo"
+            className="flex items-center gap-4 rounded-2xl bg-[#F26419] p-5 text-white shadow-md shadow-orange-500/20 transition hover:bg-[#D4510A]"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-white">
+              <Bot className="h-5 w-5" />
+            </span>
             <div>
-              <div style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", marginBottom: 2 }}>Hemen Başla</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "white" }}>Video Siparişi Ver</div>
+              <div className="text-xs text-white/80">Canlı Yazılım Önizleme</div>
+              <div className="text-base font-bold">AI Chatbot Demosunu Dene →</div>
+            </div>
+          </Link>
+
+          <Link
+            href="/video-siparis"
+            className="flex items-center gap-4 rounded-2xl border border-[#E5D9CE] bg-white p-5 shadow-sm transition hover:border-[#F26419]"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF3ED] text-[#F26419]">
+              <Film className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-xs text-[#8C7B70]">Hızlı Sipariş</div>
+              <div className="text-base font-bold text-[#181412]">Tanıtım Videosu Siparişi Ver</div>
             </div>
           </Link>
         </div>
-
-        <p style={{ fontSize: 13, color: "#999", marginTop: 48 }}>
-          Müstakit Studio · Müstakil evinizi yaptırmanın en şeffaf yolu
-        </p>
       </section>
 
-      <footer style={{ background: "#1a1a1a", color: "rgba(255,255,255,0.5)", textAlign: "center", padding: "28px 24px", fontSize: 13 }}>
-        <p>© 2025 Müstakit</p>
+      <footer className="bg-[#14110F] py-7 text-center text-xs text-white/50">
+        © 2026 Mustakit · Web, Video ve AI Çözümleri
       </footer>
     </main>
   )

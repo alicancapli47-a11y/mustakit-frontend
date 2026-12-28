@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -19,6 +19,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: 'Inter', sans-serif;
   color: var(--text);
@@ -31,10 +35,19 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--surface); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: #ccc; }
+
+/* WhatsApp Demo Wallpaper */
+.whatsapp-wallpaper {
+  background-color: #efeae2;
+  background-image: radial-gradient(rgba(7, 94, 84, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(7, 94, 84, 0.05) 1px, #efeae2 1px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
 
 /* Slideshow */
 .slideshow-slide {
@@ -47,7 +60,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 .slideshow-slide.active { opacity: 1; }
 
-/* Dot */
 .slide-dot {
   width: 8px;
   height: 8px;
