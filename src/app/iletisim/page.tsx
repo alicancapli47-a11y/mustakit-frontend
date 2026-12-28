@@ -45,7 +45,7 @@ export default function IletisimPage() {
 
         <div className="mt-10 space-y-3.5 text-left">
           <a
-            href="mailto:info@mustakit.com"
+            href="mailto:merhaba@mustakit.com"
             className="flex items-center gap-4 rounded-2xl border border-[#E5D9CE] bg-white p-5 shadow-sm transition hover:border-[#F26419]"
           >
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF3ED] text-[#F26419]">
@@ -53,7 +53,7 @@ export default function IletisimPage() {
             </span>
             <div>
               <div className="text-xs text-[#8C7B70]">E-posta</div>
-              <div className="text-base font-bold text-[#181412]">info@mustakit.com</div>
+              <div className="text-base font-bold text-[#181412]">merhaba@mustakit.com</div>
             </div>
           </a>
 

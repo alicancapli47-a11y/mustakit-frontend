@@ -30,7 +30,7 @@ export function Footer() {
           <div>
             <div className="font-semibold text-white text-sm mb-4">İletişim</div>
             <ul className="flex flex-col gap-2 text-sm">
-              <li>info@mustakit.com</li>
+              <li>merhaba@mustakit.com</li>
               <li>
                 <a href="https://instagram.com/mustakit" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
                   Instagram

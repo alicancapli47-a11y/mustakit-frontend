@@ -965,7 +965,7 @@ export default function MustakitHomePage() {
 
                 <div className="mt-8 space-y-3">
                   <a
-                    href="mailto:info@mustakit.com"
+                    href="mailto:merhaba@mustakit.com"
                     className="flex items-center gap-3.5 rounded-2xl border border-[#EFE3D8] bg-[#FAF6F2] p-4 transition hover:border-[#F26419]"
                   >
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F26419] text-white">
@@ -973,7 +973,7 @@ export default function MustakitHomePage() {
                     </span>
                     <div>
                       <div className="text-[11px] font-semibold text-[#8C7B70]">E-posta</div>
-                      <div className="text-sm font-bold text-[#181412]">info@mustakit.com</div>
+                      <div className="text-sm font-bold text-[#181412]">merhaba@mustakit.com</div>
                     </div>
                   </a>
 
@@ -1191,7 +1191,11 @@ export default function MustakitHomePage() {
                 Bize Ulaşın
               </div>
               <ul className="mt-3 space-y-2 text-xs">
-                <li>info@mustakit.com</li>
+                <li>
+                  <a href="mailto:merhaba@mustakit.com" className="hover:text-[#F26419]">
+                    merhaba@mustakit.com
+                  </a>
+                </li>
                 <li>
                   <a
                     href="https://instagram.com/mustakit"
