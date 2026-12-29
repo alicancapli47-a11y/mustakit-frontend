@@ -32,8 +32,8 @@ export function Footer() {
             <ul className="flex flex-col gap-2 text-sm">
               <li>merhaba@mustakit.com</li>
               <li>
-                <a href="https://instagram.com/mustakit" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
-                  Instagram
+                <a href="https://www.instagram.com/mustakitvision/" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
+                  Instagram (@mustakitvision)
                 </a>
               </li>
             </ul>

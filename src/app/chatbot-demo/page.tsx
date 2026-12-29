@@ -207,7 +207,7 @@ export default function ChatbotDemoPage() {
         <div className="flex items-center gap-3 rounded-2xl bg-white px-6 py-4 shadow-md border border-slate-200">
           <Sparkles className="h-5 w-5 animate-spin text-[#F26419]" />
           <span className="text-sm font-semibold text-slate-700">
-            Mustakit AI Chatbot Demosu yükleniyor...
+            Müstakit AI Chatbot Demosu yükleniyor...
           </span>
         </div>
       </div>
@@ -275,12 +275,12 @@ export default function ChatbotDemoPage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           <span className="inline-flex items-center gap-1">
             <Zap className="h-3.5 w-3.5 text-[#F26419] fill-[#F26419]" />
-            Mustakit.com Ana Sayfaya Dön
+            Müstakit.com Ana Sayfaya Dön
           </span>
         </Link>
         <div className="flex items-center gap-3">
           <span className="hidden sm:inline text-white/60">
-            Mustakit AI Chatbot Canlı Ürün Demosu (Gayrimenkul Sektörü)
+            Müstakit AI Chatbot Canlı Ürün Demosu (Gayrimenkul Sektörü)
           </span>
           <Link
             href="/#iletisim"
@@ -303,7 +303,7 @@ export default function ChatbotDemoPage() {
                   Emlak<span className="text-emerald-400">AI</span>
                 </div>
                 <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                  by Mustakit.com
+                  by Müstakit
                 </div>
               </div>
             </div>
@@ -354,7 +354,7 @@ export default function ChatbotDemoPage() {
             <div className="rounded-xl bg-gradient-to-br from-emerald-900/60 to-slate-900 border border-emerald-500/20 p-3.5">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-300">
                 <Flame className="h-3.5 w-3.5" />
-                Neden Mustakit AI?
+                Neden Müstakit AI?
               </div>
               <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
                 Gece 02:00&apos;de gelen reklam talebine 3 saniyede dönen işletme,

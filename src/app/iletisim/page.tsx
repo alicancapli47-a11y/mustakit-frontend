@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, Bot, Film, Instagram, Mail, Zap } from "lucide-react"
+import { ArrowLeft, Bot, Film, Instagram, Mail, MessageCircle, Zap } from "lucide-react"
 
 export const metadata: Metadata = {
-  title: "İletişim | Mustakit — Web, Video ve AI Çözümleri",
+  title: "İletişim | Müstakit — Web, Video ve AI Çözümleri",
   description:
-    "Mustakit ile iletişime geçin. Web sitesi, profesyonel tanıtım videosu ve 7/24 AI chatbot çözümlerimiz için aynı gün dönüş yapıyoruz.",
+    "Müstakit ile iletişime geçin. Web sitesi, profesyonel tanıtım videosu ve 7/24 AI chatbot çözümlerimiz için aynı gün dönüş yapıyoruz.",
 }
 
 export default function IletisimPage() {
@@ -18,7 +18,7 @@ export default function IletisimPage() {
               <Zap className="h-4 w-4 fill-white" />
             </span>
             <span>
-              Musta<span className="text-[#F26419]">kit</span>
+              Müsta<span className="text-[#F26419]">kit</span>
             </span>
           </Link>
           <Link
@@ -58,7 +58,22 @@ export default function IletisimPage() {
           </a>
 
           <a
-            href="https://instagram.com/mustakit"
+            href="https://wa.me/905304919178"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-4 rounded-2xl border border-[#E5D9CE] bg-white p-5 shadow-sm transition hover:border-[#25D366]"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#25D366] text-white">
+              <MessageCircle className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-xs text-[#8C7B70]">WhatsApp</div>
+              <div className="text-base font-bold text-[#181412]">0530 491 91 78</div>
+            </div>
+          </a>
+
+          <a
+            href="https://www.instagram.com/mustakitvision/"
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-4 rounded-2xl border border-[#E5D9CE] bg-white p-5 shadow-sm transition hover:border-[#F26419]"
@@ -68,7 +83,7 @@ export default function IletisimPage() {
             </span>
             <div>
               <div className="text-xs text-[#8C7B70]">Instagram</div>
-              <div className="text-base font-bold text-[#181412]">@mustakit</div>
+              <div className="text-base font-bold text-[#181412]">@mustakitvision</div>
             </div>
           </a>
 
@@ -101,7 +116,7 @@ export default function IletisimPage() {
       </section>
 
       <footer className="bg-[#14110F] py-7 text-center text-xs text-white/50">
-        © 2026 Mustakit · Web, Video ve AI Çözümleri
+        © 2026 Müstakit · Web, Video ve AI Çözümleri
       </footer>
     </main>
   )

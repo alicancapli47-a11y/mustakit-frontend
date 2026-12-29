@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Clock,
   Code2,
+  ExternalLink,
   Film,
   Flame,
   Globe,
@@ -19,7 +20,6 @@ import {
   Mail,
   Menu,
   MessageCircle,
-  Play,
   Rocket,
   Send,
   ShieldCheck,
@@ -29,6 +29,45 @@ import {
   X,
   Zap,
 } from 'lucide-react'
+
+const INSTAGRAM_REELS = [
+  {
+    code: 'DaoHraxT7Ez',
+    title: 'Deloca Modern — Sancaktepe / Ankara',
+    tag: 'Proje Tanıtım Filmi',
+    desc: 'Render ve sinematik kurgu ile proje satışlarını artıran tam prodüksiyon.',
+  },
+  {
+    code: 'Dakx0ZDzBEO',
+    title: 'İstanbul Maltepe Altıntepe Projesi',
+    tag: 'İnşaat & Yapı Filmi',
+    desc: 'Yükselen konut projeleri için lokasyon ve mimari vurgulu tanıtım videosu.',
+  },
+  {
+    code: 'DcUFU5ITIJP',
+    title: '3D Render Dosyalarından Tanıtım Filmi',
+    tag: 'Seslendirmeli Video',
+    desc: 'Statik 3D renderları seslendirmeli, yazılı ve hareketli satış filmine dönüştürüyoruz.',
+  },
+  {
+    code: 'Dfj_fT5oQi6',
+    title: 'Sağlam ve Estetik Yapılar İçin Tanıtım',
+    tag: 'AI Destekli Kurgu',
+    desc: 'Sosyal medya ve reklam kampanyalarına özel yüksek etkileşimli dikey Reels.',
+  },
+  {
+    code: 'Dcb-Dy8zA3y',
+    title: 'İnşaat Projeleri İçin Video Çözümü',
+    tag: 'Gayrimenkul Reels',
+    desc: 'Kentsel dönüşüm ve konut projelerine özel hızlı dönüşüm getiren video kurgusu.',
+  },
+  {
+    code: 'Dad5085TbZ_',
+    title: 'Müstakit Studio — 24 Saatte Sinematik Film',
+    tag: 'Hızlı Prodüksiyon',
+    desc: 'Yapay zeka teknolojisi ve kurgu deneyimiyle sipariş sonrası 24 saatte teslim.',
+  },
+]
 
 const FAQS = [
   {
@@ -45,7 +84,7 @@ const FAQS = [
   },
   {
     q: 'Tanıtım ve proje videolarında hangi hizmetler yer alıyor?',
-    a: 'Arsa ve inşaat projeleri başta olmak üzere, drone destekli görselleştirme, gerçekçi animasyonlar, profesyonel seslendirme ve sosyal medyaya uygun (Reels / Shorts / YouTube) kurgu paketlerimiz 1–2 iş günü içinde teslim edilir.',
+    a: 'Arsa ve inşaat projeleri başta olmak üzere, 3D render dosyalarından hareketli tanıtım filmi, drone destekli görselleştirme, gerçekçi animasyonlar, profesyonel seslendirme ve sosyal medyaya uygun (Reels / Shorts / YouTube) kurgu paketlerimiz 1–2 iş günü içinde teslim edilir.',
   },
   {
     q: 'Tüm hizmetleri tek paket halinde alabilir miyiz?',
@@ -56,6 +95,7 @@ const FAQS = [
 export default function MustakitHomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const [showAllReels, setShowAllReels] = useState(false)
   const [formSent, setFormSent] = useState(false)
   const [contactForm, setContactForm] = useState({
     name: '',
@@ -64,6 +104,8 @@ export default function MustakitHomePage() {
     service: 'AI Sanal Chatbot & CRM',
     message: '',
   })
+
+  const visibleReels = showAllReels ? INSTAGRAM_REELS : INSTAGRAM_REELS.slice(0, 3)
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -81,7 +123,7 @@ export default function MustakitHomePage() {
             </span>
             <div className="leading-none">
               <span className="font-head text-xl font-extrabold tracking-tight text-[#181412]">
-                Musta<span className="text-[#F26419]">kit</span>
+                Müsta<span className="text-[#F26419]">kit</span>
               </span>
               <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8C7B70] mt-0.5">
                 Dijital &amp; AI Stüdyo
@@ -97,7 +139,7 @@ export default function MustakitHomePage() {
               AI Chatbot
             </a>
             <a href="#video-produksiyon" className="transition hover:text-[#F26419]">
-              Video Prodüksiyon
+              Video Örnekleri
             </a>
             <a href="#paketler" className="transition hover:text-[#F26419]">
               Paketler
@@ -144,7 +186,7 @@ export default function MustakitHomePage() {
                 AI Chatbot Çözümü
               </a>
               <a href="#video-produksiyon" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
-                Video Prodüksiyon
+                Video Örnekleri (@mustakitvision)
               </a>
               <a href="#paketler" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
                 Paketler
@@ -175,7 +217,6 @@ export default function MustakitHomePage() {
 
       {/* HERO SECTION */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF7F2] via-white to-white pt-14 pb-20 sm:pt-20 sm:pb-28">
-        {/* Soft Orange Ambient Glows */}
         <div className="pointer-events-none absolute -top-24 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-gradient-to-r from-[#F26419]/15 via-[#FF9A52]/15 to-amber-300/10 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
@@ -212,10 +253,11 @@ export default function MustakitHomePage() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a
-                  href="#iletisim"
+                  href="#video-produksiyon"
                   className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5CC] bg-white px-6 py-4 text-sm font-bold text-[#181412] shadow-sm transition hover:border-[#F26419] hover:text-[#F26419]"
                 >
-                  Projen İçin Teklif Al
+                  <Instagram className="h-4 w-4 text-[#F26419]" />
+                  Video Örneklerini İzle
                 </a>
               </div>
 
@@ -224,7 +266,7 @@ export default function MustakitHomePage() {
                   <CheckCircle2 className="h-4 w-4 text-[#F26419]" /> 7/24 Otomatik Satış Asistanı
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-[#F26419]" /> 1–2 Günde Video Teslimi
+                  <CheckCircle2 className="h-4 w-4 text-[#F26419]" /> 24–48 Saatte Video Teslimi
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-[#F26419]" /> Hızlı &amp; SEO Uyumlu Web
@@ -235,14 +277,13 @@ export default function MustakitHomePage() {
             {/* Right Interactive Visual Bento */}
             <div className="lg:col-span-6">
               <div className="relative rounded-3xl border border-[#EFE3D8] bg-[#181412] p-5 text-white shadow-2xl shadow-orange-950/15 sm:p-6">
-                {/* Top Mockup Header */}
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F26419] text-white">
                       <Bot className="h-5 w-5" />
                     </span>
                     <div>
-                      <div className="text-sm font-bold">Mustakit AI Satış Asistanı</div>
+                      <div className="text-sm font-bold">Müstakit AI Satış Asistanı</div>
                       <div className="flex items-center gap-1.5 text-[11px] text-emerald-400">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         WhatsApp &amp; Web Aktif • Yanıt: 1.8 sn
@@ -254,20 +295,18 @@ export default function MustakitHomePage() {
                   </span>
                 </div>
 
-                {/* Simulated Conversation */}
                 <div className="mt-4 space-y-3 text-xs">
                   <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-white/10 px-4 py-3 text-white/90">
                     Merhaba, Kadıköy&apos;de 12 milyon bütçeyle 3+1 satılık daire arıyorum. Nakit alacağım.
                   </div>
                   <div className="max-w-[90%] rounded-2xl rounded-tl-sm border border-[#F26419]/30 bg-gradient-to-br from-[#241C17] to-[#1D1714] px-4 py-3 text-white/90">
                     <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FF8C4B]">
-                      <Sparkles className="h-3 w-3" /> Mustakit AI Önerisi
+                      <Sparkles className="h-3 w-3" /> Müstakit AI Önerisi
                     </div>
                     Harika! Kriterlerinize tam uyan <strong>IST-101 Moda Sıfır 3+1 (11.85M TL)</strong> portföyümüz hazır. Yarın 14:00 için yer gösterimi planlayalım mı?
                   </div>
                 </div>
 
-                {/* Bottom Live Ecosystem Strip */}
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
                     <div className="flex items-center gap-2 text-[11px] font-semibold text-white/70">
@@ -439,7 +478,7 @@ export default function MustakitHomePage() {
 
               <ul className="mt-5 space-y-2.5 text-xs font-medium text-[#3D3530]">
                 {[
-                  'Arsa, villa ve inşaat projeleri için gerçekçi animasyonlar',
+                  '3D renderlardan sinematik hareketli tanıtım filmleri',
                   'Drone görüntüleri, lokasyon grafikleri ve bilgi kartları',
                   'Profesyonel Türkçe / İngilizce seslendirme ve müzik kurgusu',
                   'Reels, Shorts, YouTube ve ilan sitelerine hazır 1–2 günde teslim',
@@ -476,7 +515,7 @@ export default function MustakitHomePage() {
             <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#F26419]/40 bg-[#F26419]/15 px-3.5 py-1 text-xs font-bold text-[#FF9B61]">
                 <Flame className="h-3.5 w-3.5" />
-                Mustakit AI Yazılım Çözümü
+                Müstakit AI Yazılım Çözümü
               </div>
               <h2 className="mt-4 font-head text-3xl font-extrabold leading-tight sm:text-4xl">
                 Gece 02:00&apos;de Gelen Müşteriyi Kaçırmayan{' '}
@@ -548,7 +587,6 @@ export default function MustakitHomePage() {
               </div>
             </div>
 
-            {/* Right Interactive Preview Card */}
             <div className="lg:col-span-6">
               <div className="rounded-3xl border border-white/10 bg-[#1E1916] p-6 shadow-2xl">
                 <div className="flex items-center justify-between text-xs text-white/60">
@@ -617,96 +655,112 @@ export default function MustakitHomePage() {
         </div>
       </section>
 
-      {/* VIDEO PRODUCTION SHOWCASE */}
+      {/* REAL INSTAGRAM VIDEO PORTFOLIO (@mustakitvision) */}
       <section id="video-produksiyon" className="bg-[#FAF6F2] py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            {/* Cinema Video Preview */}
-            <div className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-3xl border border-[#E5D9CE] bg-[#181412] shadow-2xl">
-                <video
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className="aspect-video w-full object-cover opacity-90"
-                >
-                  <source src="/videos/hero-bg.mp4" type="video/mp4" />
-                </video>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                  <div>
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#FF9B61]">
-                      Mustakit Studio Prodüksiyon
-                    </div>
-                    <div className="text-sm font-extrabold">
-                      Arsa, İnşaat &amp; Marka Tanıtım Filmleri
-                    </div>
-                  </div>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F26419] text-white shadow-lg">
-                    <Play className="h-4 w-4 fill-white ml-0.5" />
-                  </span>
-                </div>
+          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#F26419]/25 bg-white px-3.5 py-1 text-xs font-bold text-[#D4510A]">
+                <Instagram className="h-3.5 w-3.5 text-[#F26419]" />
+                @mustakitvision • Gerçek Video Çalışmalarımız
               </div>
-            </div>
-
-            {/* Copy */}
-            <div className="lg:col-span-6">
-              <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#F26419]">
-                Video Hizmetlerimiz
-              </span>
               <h2 className="mt-3 font-head text-3xl font-extrabold tracking-tight text-[#181412] sm:text-4xl">
-                İlan ve Reklamlarınızı 5 Kat Daha Etkili Kılan Tanıtım Videoları
+                Instagram&apos;daki Gerçek Proje &amp; Tanıtım Filmlerimiz
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#5F544D] sm:text-base">
-                Fotoğraf artık tek başına yetmiyor. Arsanızı, inşaat projenizi veya
-                işletmenizi gerçekçi drone perspektifleri, profesyonel seslendirme ve
-                akıcı grafiklerle anlatan videoları <strong>1–2 iş günü</strong> içinde
-                hazırlayıp teslim ediyoruz.
+              <p className="mt-3 text-sm leading-relaxed text-[#5F544D] sm:text-base">
+                Müstakit Vision ekibimizin hazırladığı inşaat, arsa ve 3D render tanıtım
+                videolarını doğrudan aşağıdan izleyebilirsiniz.
               </p>
-
-              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-[#E5D9CE] bg-white p-4">
-                  <div className="text-xs font-bold text-[#8C7B70]">Minimalist Video</div>
-                  <div className="mt-1 font-head text-2xl font-extrabold text-[#F26419]">
-                    1.500 TL
-                  </div>
-                  <p className="mt-1 text-xs text-[#665A52]">
-                    30 sn müzikli, grafikli ve animasyonlu hızlı tanıtım videosu.
-                  </p>
-                </div>
-                <div className="rounded-2xl border-2 border-[#F26419] bg-white p-4">
-                  <div className="text-xs font-bold text-[#F26419]">
-                    Standart Prodüksiyon ★
-                  </div>
-                  <div className="mt-1 flex items-baseline gap-2">
-                    <span className="font-head text-2xl font-extrabold text-[#F26419]">
-                      2.500 TL
-                    </span>
-                    <span className="text-xs text-[#9A8B80] line-through">3.000 TL</span>
-                  </div>
-                  <p className="mt-1 text-xs text-[#665A52]">
-                    Seslendirmeli, drone görüntülü ve tam kurgulu premium video.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link
-                  href="/video-siparis"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-[#F26419] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-500/25 transition hover:bg-[#D4510A]"
-                >
-                  Hemen Video Siparişi Ver
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <a
-                  href="#iletisim"
-                  className="inline-flex items-center gap-2 rounded-2xl border border-[#DFD5CC] bg-white px-5 py-3.5 text-sm font-bold text-[#181412] transition hover:border-[#F26419] hover:text-[#F26419]"
-                >
-                  Kurumsal Video Teklifi
-                </a>
-              </div>
             </div>
+
+            <div className="flex flex-wrap gap-3">
+              <a
+                href="https://www.instagram.com/mustakitvision/"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#DFD5CC] bg-white px-4 py-2.5 text-xs font-bold text-[#181412] shadow-sm transition hover:border-[#F26419] hover:text-[#F26419]"
+              >
+                <Instagram className="h-4 w-4 text-[#F26419]" />
+                @mustakitvision Takip Et
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+              <Link
+                href="/video-siparis"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#F26419] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-500/25 transition hover:bg-[#D4510A]"
+              >
+                Video Siparişi Ver
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Embedded Instagram Reels Grid */}
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {visibleReels.map((reel) => (
+              <div
+                key={reel.code}
+                className="flex flex-col overflow-hidden rounded-3xl border border-[#E5D9CE] bg-white shadow-sm transition hover:border-[#F26419]/50 hover:shadow-lg"
+              >
+                <div className="flex items-center justify-between border-b border-[#F2EAE2] px-4 py-3">
+                  <span className="rounded-full bg-[#FFF3ED] px-2.5 py-0.5 text-[11px] font-bold text-[#D4510A]">
+                    {reel.tag}
+                  </span>
+                  <a
+                    href={`https://www.instagram.com/mustakitvision/reel/${reel.code}/`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8C7B70] hover:text-[#F26419]"
+                  >
+                    Instagram&apos;da Aç
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+
+                {/* Official Instagram Reel Embed */}
+                <div className="relative w-full bg-[#14110F]" style={{ height: 470 }}>
+                  <iframe
+                    src={`https://www.instagram.com/reel/${reel.code}/embed/`}
+                    title={reel.title}
+                    className="h-full w-full border-0"
+                    loading="lazy"
+                    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                </div>
+
+                <div className="p-4">
+                  <h3 className="font-head text-sm font-extrabold text-[#181412]">
+                    {reel.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#665A52]">
+                    {reel.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Toggle All 6 Reels + Pricing Summary Strip */}
+          <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#E5D9CE] bg-white p-5 sm:flex-row">
+            <div className="flex flex-wrap items-center gap-4 text-xs">
+              <span className="font-bold text-[#181412]">Hızlı Video Paketleri:</span>
+              <span className="rounded-lg bg-[#FAF6F2] px-3 py-1.5 font-semibold text-[#3D3530]">
+                Minimalist: <strong className="text-[#F26419]">1.500 TL</strong>
+              </span>
+              <span className="rounded-lg bg-[#FFF3ED] border border-[#F26419]/30 px-3 py-1.5 font-semibold text-[#3D3530]">
+                Standart (Seslendirmeli + Drone): <strong className="text-[#F26419]">2.500 TL</strong>
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowAllReels(!showAllReels)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#F26419]/40 bg-[#FFF3ED] px-4 py-2 text-xs font-bold text-[#D4510A] transition hover:bg-[#F26419] hover:text-white"
+            >
+              {showAllReels
+                ? 'Daha Az Göster'
+                : `Tüm ${INSTAGRAM_REELS.length} Video Örneğini Göster`}
+            </button>
           </div>
         </div>
       </section>
@@ -963,7 +1017,7 @@ export default function MustakitHomePage() {
                   doldurun; aynı gün içinde size özel teklif ve demo planıyla dönüş yapalım.
                 </p>
 
-                <div className="mt-8 space-y-3">
+                <div className="mt-7 space-y-3">
                   <a
                     href="mailto:merhaba@mustakit.com"
                     className="flex items-center gap-3.5 rounded-2xl border border-[#EFE3D8] bg-[#FAF6F2] p-4 transition hover:border-[#F26419]"
@@ -978,7 +1032,22 @@ export default function MustakitHomePage() {
                   </a>
 
                   <a
-                    href="https://instagram.com/mustakit"
+                    href="https://wa.me/905304919178"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-3.5 rounded-2xl border border-[#EFE3D8] bg-[#FAF6F2] p-4 transition hover:border-[#25D366]"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#25D366] text-white">
+                      <MessageCircle className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <div className="text-[11px] font-semibold text-[#8C7B70]">WhatsApp</div>
+                      <div className="text-sm font-bold text-[#181412]">0530 491 91 78</div>
+                    </div>
+                  </a>
+
+                  <a
+                    href="https://www.instagram.com/mustakitvision/"
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center gap-3.5 rounded-2xl border border-[#EFE3D8] bg-[#FAF6F2] p-4 transition hover:border-[#F26419]"
@@ -988,7 +1057,7 @@ export default function MustakitHomePage() {
                     </span>
                     <div>
                       <div className="text-[11px] font-semibold text-[#8C7B70]">Instagram</div>
-                      <div className="text-sm font-bold text-[#181412]">@mustakit</div>
+                      <div className="text-sm font-bold text-[#181412]">@mustakitvision</div>
                     </div>
                   </a>
                 </div>
@@ -1149,7 +1218,7 @@ export default function MustakitHomePage() {
                   <Zap className="h-4 w-4 fill-white" />
                 </span>
                 <span className="font-head text-lg font-extrabold text-white">
-                  Musta<span className="text-[#F26419]">kit</span>
+                  Müsta<span className="text-[#F26419]">kit</span>
                 </span>
               </div>
               <p className="mt-3 max-w-sm text-xs leading-relaxed">
@@ -1198,12 +1267,22 @@ export default function MustakitHomePage() {
                 </li>
                 <li>
                   <a
-                    href="https://instagram.com/mustakit"
+                    href="https://wa.me/905304919178"
                     target="_blank"
                     rel="noreferrer"
                     className="hover:text-[#F26419]"
                   >
-                    Instagram @mustakit
+                    WhatsApp: 0530 491 91 78
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.instagram.com/mustakitvision/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#F26419]"
+                  >
+                    Instagram @mustakitvision
                   </a>
                 </li>
                 <li>mustakit.com</li>
@@ -1212,7 +1291,7 @@ export default function MustakitHomePage() {
           </div>
 
           <div className="mt-6 flex flex-col items-center justify-between gap-2 text-xs sm:flex-row">
-            <div>© 2026 Mustakit. Tüm hakları saklıdır.</div>
+            <div>© 2026 Müstakit. Tüm hakları saklıdır.</div>
             <div className="text-white/45">
               Web • Video • Yapay Zeka Çözümleri
             </div>
