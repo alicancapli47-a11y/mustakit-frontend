@@ -268,16 +268,25 @@ export default function ChatbotDemoPage() {
     <div className="min-h-screen flex flex-col bg-slate-50">
       {/* Mustakit Brand Top Return Bar */}
       <div className="bg-[#181412] text-white border-b border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 font-semibold text-white/90 hover:text-[#FF8A3D] transition"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span className="inline-flex items-center gap-1">
-            <Zap className="h-3.5 w-3.5 text-[#F26419] fill-[#F26419]" />
-            Müstakit.com Ana Sayfaya Dön
-          </span>
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 font-semibold text-white/90 hover:text-[#FF8A3D] transition"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1">
+              <Zap className="h-3.5 w-3.5 text-[#F26419] fill-[#F26419]" />
+              Müstakit.com Ana Sayfaya Dön
+            </span>
+          </Link>
+          <span className="hidden md:inline text-white/25">|</span>
+          <Link
+            href="/oyku-sanat-demo"
+            className="hidden md:inline text-white/70 hover:text-white transition"
+          >
+            🎭 Sanat Merkezi AI Demosu (Öykü Sanat)
+          </Link>
+        </div>
         <div className="flex items-center gap-3">
           <span className="hidden sm:inline text-white/60">
             Müstakit AI Chatbot Canlı Ürün Demosu (Gayrimenkul Sektörü)

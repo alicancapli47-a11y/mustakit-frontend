@@ -406,13 +406,20 @@ export default function MustakitHomePage() {
                 ))}
               </ul>
 
-              <div className="mt-auto pt-7">
+              <div className="mt-auto pt-7 space-y-2">
                 <Link
                   href="/chatbot-demo"
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#F26419] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#D4510A]"
                 >
-                  Canlı Chatbot Demosunu Test Et
+                  🏠 Gayrimenkul AI Demosu
                   <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/oyku-sanat-demo"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#F26419]/40 bg-[#FFF3ED] px-4 py-2.5 text-xs font-bold text-[#D4510A] transition hover:bg-[#FFE6D8]"
+                >
+                  🎭 Sanat &amp; Eğitim AI Demosu (Öykü Sanat)
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
@@ -573,14 +580,21 @@ export default function MustakitHomePage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/chatbot-demo"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-[#F26419] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-[#D4510A]"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-[#F26419] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-[#D4510A]"
                 >
-                  Canlı Demoyu Şimdi Dene
+                  🏠 Gayrimenkul Demosu
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/oyku-sanat-demo"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-[#F26419]/60 bg-[#F26419]/15 px-5 py-3.5 text-sm font-bold text-[#FF9B61] transition hover:bg-[#F26419] hover:text-white"
+                >
+                  🎭 Sanat &amp; Eğitim Demosu
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a
                   href="#iletisim"
-                  className="inline-flex items-center gap-2 rounded-2xl border border-white/20 px-6 py-3.5 text-sm font-bold text-white transition hover:border-[#F26419] hover:text-[#FF9B61]"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-white/20 px-5 py-3.5 text-sm font-bold text-white transition hover:border-[#F26419] hover:text-[#FF9B61]"
                 >
                   Sektörüme Özel Uyarla
                 </a>
@@ -1234,7 +1248,12 @@ export default function MustakitHomePage() {
               <ul className="mt-3 space-y-2 text-xs">
                 <li>
                   <Link href="/chatbot-demo" className="hover:text-[#F26419]">
-                    Canlı AI Chatbot Demosu
+                    Gayrimenkul AI Chatbot Demosu
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/oyku-sanat-demo" className="hover:text-[#F26419]">
+                    Sanat &amp; Eğitim AI Demosu (Öykü Sanat)
                   </Link>
                 </li>
                 <li>
